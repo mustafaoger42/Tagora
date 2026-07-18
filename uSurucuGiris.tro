@@ -1,0 +1,388 @@
+var
+  formSGiris: TclForm;
+  logoLbl: TclProLabel;
+  altBaslikLbl: TclProLabel;
+  adEdit: TclProEdit;
+  sifreEdit: TclProEdit;
+  aracBaslikLbl: TclProLabel;
+  aracPanel: TclProPanel;
+  arac1Btn: TclProButton;
+  arac2Btn: TclProButton;
+  arac3Btn: TclProButton;
+  arac4Btn: TclProButton;
+  arac5Btn: TclProButton;
+  secilenAracLbl: TclProLabel;
+  girisBtn: TclProButton;
+  geriBtn: TclProButton;
+  scrollPanel: TclVertScrollBox;
+  secilenArac: String;
+  dbyolu: String;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void aracPasif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#8b8b8b');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  btn.clProSettings.BorderWidth = 1;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void aracAktif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a3a1a');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50');
+  btn.clProSettings.BorderWidth = 1;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void aracGuncelle;
+{
+  aracPasif(arac1Btn);
+  aracPasif(arac2Btn);
+  aracPasif(arac3Btn);
+  aracPasif(arac4Btn);
+  aracPasif(arac5Btn);
+
+  if (secilenArac == 'Toyota Corolla')
+  {
+    aracAktif(arac1Btn);
+  }
+  else
+  {
+    if (secilenArac == 'Honda Civic')
+    {
+      aracAktif(arac2Btn);
+    }
+    else
+    {
+      if (secilenArac == 'BMW M8')
+      {
+        aracAktif(arac3Btn);
+      }
+      else
+      {
+        if (secilenArac == 'Mercedes E200')
+        {
+          aracAktif(arac4Btn);
+        }
+        else
+        {
+          if (secilenArac == 'Audi A6')
+          {
+            aracAktif(arac5Btn);
+          }
+        }
+      }
+    }
+  }
+
+  secilenAracLbl.Text = 'Secilen: ' + secilenArac;
+}
+
+void arac1Btn_OnClick;
+{
+  secilenArac = 'Toyota Corolla';
+  aracGuncelle;
+}
+
+void arac2Btn_OnClick;
+{
+  secilenArac = 'Honda Civic';
+  aracGuncelle;
+}
+
+void arac3Btn_OnClick;
+{
+  secilenArac = 'BMW M8';
+  aracGuncelle;
+}
+
+void arac4Btn_OnClick;
+{
+  secilenArac = 'Mercedes E200';
+  aracGuncelle;
+}
+
+void arac5Btn_OnClick;
+{
+  secilenArac = 'Audi A6';
+  aracGuncelle;
+}
+
+void girisBtn_OnClick;
+var
+  v_id: Integer;
+{
+  if (adEdit.Text == '')
+  {
+    ShowMessage('Lutfen adinizi girin.');
+    Exit;
+  }
+
+  if (sifreEdit.Text == '')
+  {
+    ShowMessage('Lutfen sifrenizi girin.');
+    Exit;
+  }
+
+  if (secilenArac == '')
+  {
+    ShowMessage('Lutfen bir arac secin.');
+    Exit;
+  }
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID FROM TblSurucular WHERE surucu_ad = ' + QuotedStr(adEdit.Text) +
+    ' AND surucu_sifre = ' + QuotedStr(sifreEdit.Text);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.EOF)
+  {
+    ShowMessage('Ad veya sifre hatali!');
+    Exit;
+  }
+
+  v_id = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+
+  // Surucu aracini guncelle
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_arac = ' + QuotedStr(secilenArac) +
+    ' WHERE ID = ' + IntToStr(v_id);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  // Aktif surucu kaydet
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblAktifSurucu SET SurucuID = ' + IntToStr(v_id);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.RunUnit('uSurucuPanel');
+  formSGiris.Close;
+}
+
+void geriBtn_OnClick;
+{
+  clomosy.RunUnit('uGiris');
+  formSGiris.Close;
+}
+
+{
+  secilenArac = '';
+
+  formSGiris = TclForm.Create(Self);
+  formSGiris.SetFormColor('#0a0a0a', '', clGNone);
+
+  scrollPanel = formSGiris.AddNewVertScrollBox(formSGiris, 'scrollPanel');
+  scrollPanel.Align = alClient;
+
+  logoLbl = formSGiris.AddNewProLabel(scrollPanel, 'logoLbl', 'SURUCU GIRISI');
+  logoLbl.Align = alTop;
+  logoLbl.Height = 100;
+  logoLbl.Margins.Top = 50;
+  logoLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+  logoLbl.clProSettings.FontSize = 32;
+  logoLbl.clProSettings.FontHorzAlign = palCenter;
+  logoLbl.clProSettings.FontVertAlign = palCenter;
+  logoLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  logoLbl.SetclProSettings(logoLbl.clProSettings);
+
+  altBaslikLbl = formSGiris.AddNewProLabel(scrollPanel, 'altBaslikLbl', 'Surucu hesabinizla giris yapin');
+  altBaslikLbl.Align = alTop;
+  altBaslikLbl.Height = 24;
+  altBaslikLbl.Margins.Top = 2;
+  altBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+  altBaslikLbl.clProSettings.FontSize = 13;
+  altBaslikLbl.clProSettings.FontHorzAlign = palCenter;
+  altBaslikLbl.SetclProSettings(altBaslikLbl.clProSettings);
+
+  adEdit = formSGiris.AddNewProEdit(scrollPanel, 'adEdit', 'Surucu adiniz');
+  adEdit.Align = alTop;
+  adEdit.Height = 52;
+  adEdit.Margins.Top = 30;
+  adEdit.Margins.Left = 28;
+  adEdit.Margins.Right = 28;
+  adEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  adEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  adEdit.clProSettings.FontSize = 15;
+  adEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+  adEdit.clProSettings.BorderWidth = 1;
+  adEdit.clProSettings.IsRound = True;
+  adEdit.clProSettings.RoundHeight = 12;
+  adEdit.clProSettings.RoundWidth = 12;
+  adEdit.SetclProSettings(adEdit.clProSettings);
+
+  sifreEdit = formSGiris.AddNewProEdit(scrollPanel, 'sifreEdit', 'Sifre');
+  sifreEdit.Align = alTop;
+  sifreEdit.Height = 52;
+  sifreEdit.Margins.Top = 10;
+  sifreEdit.Margins.Left = 28;
+  sifreEdit.Margins.Right = 28;
+  sifreEdit.Password = True;
+  sifreEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  sifreEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  sifreEdit.clProSettings.FontSize = 15;
+  sifreEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+  sifreEdit.clProSettings.BorderWidth = 1;
+  sifreEdit.clProSettings.IsRound = True;
+  sifreEdit.clProSettings.RoundHeight = 12;
+  sifreEdit.clProSettings.RoundWidth = 12;
+  sifreEdit.SetclProSettings(sifreEdit.clProSettings);
+
+  // Arac secimi
+  aracBaslikLbl = formSGiris.AddNewProLabel(scrollPanel, 'aracBaslikLbl', 'Arac Seciniz');
+  aracBaslikLbl.Align = alTop;
+  aracBaslikLbl.Height = 28;
+  aracBaslikLbl.Margins.Top = 20;
+  aracBaslikLbl.Margins.Left = 28;
+  aracBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+  aracBaslikLbl.clProSettings.FontSize = 15;
+  aracBaslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  aracBaslikLbl.SetclProSettings(aracBaslikLbl.clProSettings);
+
+  // Ust satir araclar
+  aracPanel = formSGiris.AddNewProPanel(scrollPanel, 'aracPanel');
+  aracPanel.Align = alTop;
+  aracPanel.Height = 110;
+  aracPanel.Margins.Top = 6;
+  aracPanel.Margins.Left = 20;
+  aracPanel.Margins.Right = 20;
+  aracPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+  aracPanel.clProSettings.BorderWidth = 0;
+  aracPanel.SetclProSettings(aracPanel.clProSettings);
+
+  arac1Btn = formSGiris.AddNewProButton(aracPanel, 'arac1Btn', 'Toyota' + #13#10 + 'Corolla');
+  arac1Btn.Align = alLeft;
+  arac1Btn.Width = 105;
+  arac1Btn.Margins.Top = 4;
+  arac1Btn.Margins.Left = 4;
+  arac1Btn.Margins.Right = 4;
+  arac1Btn.Margins.Bottom = 4;
+  arac1Btn.clProSettings.FontSize = 12;
+  arac1Btn.clProSettings.FontHorzAlign = palCenter;
+  arac1Btn.clProSettings.FontVertAlign = palCenter;
+  arac1Btn.clProSettings.IsRound = True;
+  arac1Btn.clProSettings.RoundHeight = 12;
+  arac1Btn.clProSettings.RoundWidth = 12;
+  arac1Btn.SetclProSettings(arac1Btn.clProSettings);
+  formSGiris.AddNewEvent(arac1Btn, tbeOnClick, 'arac1Btn_OnClick');
+
+  arac2Btn = formSGiris.AddNewProButton(aracPanel, 'arac2Btn', 'Honda' + #13#10 + 'Civic');
+  arac2Btn.Align = alLeft;
+  arac2Btn.Width = 105;
+  arac2Btn.Margins.Top = 4;
+  arac2Btn.Margins.Left = 4;
+  arac2Btn.Margins.Right = 4;
+  arac2Btn.Margins.Bottom = 4;
+  arac2Btn.clProSettings.FontSize = 12;
+  arac2Btn.clProSettings.FontHorzAlign = palCenter;
+  arac2Btn.clProSettings.FontVertAlign = palCenter;
+  arac2Btn.clProSettings.IsRound = True;
+  arac2Btn.clProSettings.RoundHeight = 12;
+  arac2Btn.clProSettings.RoundWidth = 12;
+  arac2Btn.SetclProSettings(arac2Btn.clProSettings);
+  formSGiris.AddNewEvent(arac2Btn, tbeOnClick, 'arac2Btn_OnClick');
+
+  arac3Btn = formSGiris.AddNewProButton(aracPanel, 'arac3Btn', 'BMW' + #13#10 + 'M8');
+  arac3Btn.Align = alLeft;
+  arac3Btn.Width = 105;
+  arac3Btn.Margins.Top = 4;
+  arac3Btn.Margins.Left = 4;
+  arac3Btn.Margins.Right = 4;
+  arac3Btn.Margins.Bottom = 4;
+  arac3Btn.clProSettings.FontSize = 12;
+  arac3Btn.clProSettings.FontHorzAlign = palCenter;
+  arac3Btn.clProSettings.FontVertAlign = palCenter;
+  arac3Btn.clProSettings.IsRound = True;
+  arac3Btn.clProSettings.RoundHeight = 12;
+  arac3Btn.clProSettings.RoundWidth = 12;
+  arac3Btn.SetclProSettings(arac3Btn.clProSettings);
+  formSGiris.AddNewEvent(arac3Btn, tbeOnClick, 'arac3Btn_OnClick');
+
+  arac4Btn = formSGiris.AddNewProButton(scrollPanel, 'arac4Btn', 'Mercedes E200');
+  arac4Btn.Align = alTop;
+  arac4Btn.Height = 48;
+  arac4Btn.Margins.Top = 6;
+  arac4Btn.Margins.Left = 24;
+  arac4Btn.Margins.Right = 24;
+  arac4Btn.clProSettings.FontSize = 13;
+  arac4Btn.clProSettings.FontHorzAlign = palCenter;
+  arac4Btn.clProSettings.FontVertAlign = palCenter;
+  arac4Btn.clProSettings.IsRound = True;
+  arac4Btn.clProSettings.RoundHeight = 12;
+  arac4Btn.clProSettings.RoundWidth = 12;
+  arac4Btn.SetclProSettings(arac4Btn.clProSettings);
+  formSGiris.AddNewEvent(arac4Btn, tbeOnClick, 'arac4Btn_OnClick');
+
+  arac5Btn = formSGiris.AddNewProButton(scrollPanel, 'arac5Btn', 'Audi A6');
+  arac5Btn.Align = alTop;
+  arac5Btn.Height = 48;
+  arac5Btn.Margins.Top = 6;
+  arac5Btn.Margins.Left = 24;
+  arac5Btn.Margins.Right = 24;
+  arac5Btn.clProSettings.FontSize = 13;
+  arac5Btn.clProSettings.FontHorzAlign = palCenter;
+  arac5Btn.clProSettings.FontVertAlign = palCenter;
+  arac5Btn.clProSettings.IsRound = True;
+  arac5Btn.clProSettings.RoundHeight = 12;
+  arac5Btn.clProSettings.RoundWidth = 12;
+  arac5Btn.SetclProSettings(arac5Btn.clProSettings);
+  formSGiris.AddNewEvent(arac5Btn, tbeOnClick, 'arac5Btn_OnClick');
+
+  secilenAracLbl = formSGiris.AddNewProLabel(scrollPanel, 'secilenAracLbl', 'Secilen: -');
+  secilenAracLbl.Align = alTop;
+  secilenAracLbl.Height = 24;
+  secilenAracLbl.Margins.Top = 8;
+  secilenAracLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+  secilenAracLbl.clProSettings.FontSize = 13;
+  secilenAracLbl.clProSettings.FontHorzAlign = palCenter;
+  secilenAracLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  secilenAracLbl.SetclProSettings(secilenAracLbl.clProSettings);
+
+  girisBtn = formSGiris.AddNewProButton(scrollPanel, 'girisBtn', 'Giris Yap');
+  girisBtn.Align = alTop;
+  girisBtn.Height = 55;
+  girisBtn.Margins.Top = 20;
+  girisBtn.Margins.Left = 28;
+  girisBtn.Margins.Right = 28;
+  girisBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+  girisBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  girisBtn.clProSettings.FontSize = 17;
+  girisBtn.clProSettings.FontHorzAlign = palCenter;
+  girisBtn.clProSettings.FontVertAlign = palCenter;
+  girisBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+  girisBtn.clProSettings.IsRound = True;
+  girisBtn.clProSettings.RoundHeight = 12;
+  girisBtn.clProSettings.RoundWidth = 12;
+  girisBtn.SetclProSettings(girisBtn.clProSettings);
+  formSGiris.AddNewEvent(girisBtn, tbeOnClick, 'girisBtn_OnClick');
+
+  geriBtn = formSGiris.AddNewProButton(scrollPanel, 'geriBtn', '< Yolcu Girisi');
+  geriBtn.Align = alTop;
+  geriBtn.Height = 48;
+  geriBtn.Margins.Top = 10;
+  geriBtn.Margins.Left = 28;
+  geriBtn.Margins.Right = 28;
+  geriBtn.Margins.Bottom = 30;
+  geriBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+  geriBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+  geriBtn.clProSettings.FontSize = 14;
+  geriBtn.clProSettings.FontHorzAlign = palCenter;
+  geriBtn.clProSettings.FontVertAlign = palCenter;
+  geriBtn.clProSettings.BorderWidth = 0;
+  geriBtn.SetclProSettings(geriBtn.clProSettings);
+  formSGiris.AddNewEvent(geriBtn, tbeOnClick, 'geriBtn_OnClick');
+
+  aracGuncelle;
+
+  formSGiris.Run;
+}

@@ -1,0 +1,188 @@
+var
+  formGiris: TclForm;
+  logoLbl: TclProLabel;
+  altBaslikLbl: TclProLabel;
+  kullaniciEdit: TclProEdit;
+  sifreEdit: TclProEdit;
+  girisBtn: TclProButton;
+  kayitBtn: TclProButton;
+  altLbl: TclProLabel;
+  dbyolu: String;
+  surucuGirisBtn: TclProButton;
+
+void girisBtn_OnClick;
+var
+  v_id: Integer;
+{
+  if (kullaniciEdit.Text == '')
+  {
+    ShowMessage('Lutfen email adresinizi girin.');
+    Exit;
+  }
+  if (sifreEdit.Text == '')
+  {
+    ShowMessage('Lutfen sifrenizi girin.');
+    Exit;
+  }
+
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID FROM TblKullanicilar WHERE kullanici_email = ' + QuotedStr(kullaniciEdit.Text) +
+    ' AND kullanici_sifre = ' + QuotedStr(sifreEdit.Text);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.EOF)
+  {
+    ShowMessage('Email veya sifre hatali!');
+    Exit;
+  }
+
+  v_id = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+
+  clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblAktifKullanici SET KullaniciID = ' + IntToStr(v_id);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.RunUnit('uAnaEkran');
+  formGiris.Close;
+}
+
+void surucuGirisBtn_OnClick;
+{
+  clomosy.RunUnit('uSurucuGiris');
+  formGiris.Close;
+}
+
+void kayitBtn_OnClick;
+{
+  clomosy.RunUnit('uKayit');
+  formGiris.Close;
+}
+
+{
+  formGiris = TclForm.Create(Self);
+  formGiris.SetFormColor('#0a0a0a', '', clGNone);
+
+  logoLbl = formGiris.AddNewProLabel(formGiris, 'logoLbl', 'TAKSI');
+  logoLbl.Align = alTop;
+  logoLbl.Height = 120;
+  logoLbl.Margins.Top = 80;
+  logoLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+  logoLbl.clProSettings.FontSize = 52;
+  logoLbl.clProSettings.FontHorzAlign = palCenter;
+  logoLbl.clProSettings.FontVertAlign = palCenter;
+  logoLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  logoLbl.SetclProSettings(logoLbl.clProSettings);
+
+  altBaslikLbl = formGiris.AddNewProLabel(formGiris, 'altBaslikLbl', 'Hizli  ·  Guvenli  ·  Konforlu');
+  altBaslikLbl.Align = alTop;
+  altBaslikLbl.Height = 28;
+  altBaslikLbl.Margins.Top = 2;
+  altBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+  altBaslikLbl.clProSettings.FontSize = 14;
+  altBaslikLbl.clProSettings.FontHorzAlign = palCenter;
+  altBaslikLbl.SetclProSettings(altBaslikLbl.clProSettings);
+
+  kullaniciEdit = formGiris.AddNewProEdit(formGiris, 'kullaniciEdit', 'E-posta adresiniz');
+  kullaniciEdit.Align = alTop;
+  kullaniciEdit.Height = 52;
+  kullaniciEdit.Margins.Top = 50;
+  kullaniciEdit.Margins.Left = 28;
+  kullaniciEdit.Margins.Right = 28;
+  kullaniciEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  kullaniciEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  kullaniciEdit.clProSettings.FontSize = 15;
+  kullaniciEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+  kullaniciEdit.clProSettings.BorderWidth = 1;
+  kullaniciEdit.clProSettings.IsRound = True;
+  kullaniciEdit.clProSettings.RoundHeight = 12;
+  kullaniciEdit.clProSettings.RoundWidth = 12;
+  kullaniciEdit.SetclProSettings(kullaniciEdit.clProSettings);
+
+  sifreEdit = formGiris.AddNewProEdit(formGiris, 'sifreEdit', 'Sifreniz');
+  sifreEdit.Align = alTop;
+  sifreEdit.Height = 52;
+  sifreEdit.Margins.Top = 12;
+  sifreEdit.Margins.Left = 28;
+  sifreEdit.Margins.Right = 28;
+  sifreEdit.Password = True;
+  sifreEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  sifreEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  sifreEdit.clProSettings.FontSize = 15;
+  sifreEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+  sifreEdit.clProSettings.BorderWidth = 1;
+  sifreEdit.clProSettings.IsRound = True;
+  sifreEdit.clProSettings.RoundHeight = 12;
+  sifreEdit.clProSettings.RoundWidth = 12;
+  sifreEdit.SetclProSettings(sifreEdit.clProSettings);
+
+  girisBtn = formGiris.AddNewProButton(formGiris, 'girisBtn', 'Giris Yap');
+  girisBtn.Align = alTop;
+  girisBtn.Height = 55;
+  girisBtn.Margins.Top = 24;
+  girisBtn.Margins.Left = 28;
+  girisBtn.Margins.Right = 28;
+  girisBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+  girisBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  girisBtn.clProSettings.FontSize = 17;
+  girisBtn.clProSettings.FontHorzAlign = palCenter;
+  girisBtn.clProSettings.FontVertAlign = palCenter;
+  girisBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+  girisBtn.clProSettings.IsRound = True;
+  girisBtn.clProSettings.RoundHeight = 12;
+  girisBtn.clProSettings.RoundWidth = 12;
+  girisBtn.SetclProSettings(girisBtn.clProSettings);
+  formGiris.AddNewEvent(girisBtn, tbeOnClick, 'girisBtn_OnClick');
+
+  kayitBtn = formGiris.AddNewProButton(formGiris, 'kayitBtn', 'Hesap Olustur');
+  kayitBtn.Align = alTop;
+  kayitBtn.Height = 52;
+  kayitBtn.Margins.Top = 10;
+  kayitBtn.Margins.Left = 28;
+  kayitBtn.Margins.Right = 28;
+  kayitBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  kayitBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+  kayitBtn.clProSettings.FontSize = 16;
+  kayitBtn.clProSettings.FontHorzAlign = palCenter;
+  kayitBtn.clProSettings.FontVertAlign = palCenter;
+  kayitBtn.clProSettings.IsRound = True;
+  kayitBtn.clProSettings.RoundHeight = 12;
+  kayitBtn.clProSettings.RoundWidth = 12;
+  kayitBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#F5C400');
+  kayitBtn.clProSettings.BorderWidth = 1;
+  kayitBtn.SetclProSettings(kayitBtn.clProSettings);
+  formGiris.AddNewEvent(kayitBtn, tbeOnClick, 'kayitBtn_OnClick');
+
+  altLbl = formGiris.AddNewProLabel(formGiris, 'altLbl', 'Giris yaparak kullanim sartlarini kabul etmis olursunuz.');
+  altLbl.Align = alTop;
+  altLbl.Height = 40;
+  altLbl.Margins.Top = 24;
+  altLbl.Margins.Left = 28;
+  altLbl.Margins.Right = 28;
+  altLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  altLbl.clProSettings.FontSize = 11;
+  altLbl.clProSettings.FontHorzAlign = palCenter;
+  altLbl.SetclProSettings(altLbl.clProSettings);
+
+  surucuGirisBtn = formGiris.AddNewProButton(formGiris, 'surucuGirisBtn', 'Surucu Girisi');
+  surucuGirisBtn.Align = alTop;
+  surucuGirisBtn.Height = 48;
+  surucuGirisBtn.Margins.Top = 10;
+  surucuGirisBtn.Margins.Left = 28;
+  surucuGirisBtn.Margins.Right = 28;
+  surucuGirisBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+  surucuGirisBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+  surucuGirisBtn.clProSettings.FontSize = 14;
+  surucuGirisBtn.clProSettings.FontHorzAlign = palCenter;
+  surucuGirisBtn.clProSettings.FontVertAlign = palCenter;
+  surucuGirisBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+  surucuGirisBtn.clProSettings.BorderWidth = 1;
+  surucuGirisBtn.clProSettings.IsRound = True;
+  surucuGirisBtn.clProSettings.RoundHeight = 12;
+  surucuGirisBtn.clProSettings.RoundWidth = 12;
+  surucuGirisBtn.SetclProSettings(surucuGirisBtn.clProSettings);
+  formGiris.AddNewEvent(surucuGirisBtn, tbeOnClick, 'surucuGirisBtn_OnClick');
+
+  formGiris.Run;
+}

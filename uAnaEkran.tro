@@ -1,0 +1,1709 @@
+var
+  formAna: TclForm;
+
+  headerPanel: TclProPanel;
+  headerSol: TclProPanel;
+  headerSag: TclProPanel;
+  hosgeldinLbl: TclProLabel;
+  baslikLbl: TclProLabel;
+  profilCircle: TclProPanel;
+  profilLbl: TclProLabel;
+  menuBtn: TclProButton;
+
+  tipPanel: TclProPanel;
+  standartBtn: TclProButton;
+  konforBtn: TclProButton;
+  vipBtn: TclProButton;
+
+  konumKart: TclProPanel;
+  neredenPanel: TclProPanel;
+  neredenDot: TclProPanel;
+  neredenEdit: TclProEdit;
+  ayracCizgi1: TclProPanel;
+
+  durak1Panel: TclProPanel;
+  durak1Dot: TclProPanel;
+  durak1Edit: TclProEdit;
+  durak1SilBtn: TclProButton;
+  ayracCizgi2: TclProPanel;
+  
+    httpRota: TClHttp;
+  neredenLat: Real;
+  neredenLon: Real;
+  nereyeLat: Real;
+  nereyeLon: Real;
+  gercekKM: Real;
+
+  durak2Panel: TclProPanel;
+  durak2Dot: TclProPanel;
+  durak2Edit: TclProEdit;
+  durak2SilBtn: TclProButton;
+  ayracCizgi3: TclProPanel;
+
+  nereyePanel: TclProPanel;
+  nereyeDot: TclProPanel;
+  nereyeEdit: TclProEdit;
+
+  durakEkleBtn: TclProButton;
+
+  favoriPanel: TclProPanel;
+  favBtn1: TclProButton;
+  favBtn2: TclProButton;
+  favBtn3: TclProButton;
+
+  odemePanel: TclProPanel;
+  odemeBaslikLbl: TclProLabel;
+  odemeNakitBtn: TclProButton;
+  odemeKartBtn: TclProButton;
+
+  promoPanel: TclProPanel;
+  promoEdit: TclProEdit;
+  promoUygulaBtn: TclProButton;
+  promoSonucLbl: TclProLabel;
+
+  bilgiSatir: TclProPanel;
+  sureKart: TclProPanel;
+  sureBaslikLbl: TclProLabel;
+  sureDegerLbl: TclProLabel;
+  ucretKart: TclProPanel;
+  ucretBaslikLbl: TclProLabel;
+  ucretDegerLbl: TclProLabel;
+
+  surucuKart: TclProPanel;
+  surucuAvatar: TclProPanel;
+  surucuAvatarLbl: TclProLabel;
+  surucuBilgiPanel: TclProPanel;
+  surucuAdLbl: TclProLabel;
+  surucuDetayLbl: TclProLabel;
+  surucuPlakaLbl: TclProLabel;
+
+  cagirBtn: TclProButton;
+
+  yolculukPanel: TclProPanel;
+  yolculukDurumLbl: TclProLabel;
+  yolculukDurumAciklamaLbl: TclProLabel;
+  yolculukSurucuLbl: TclProLabel;
+  yolculukPlakaLbl: TclProLabel;
+  yolculukGuzergahLbl: TclProLabel;
+  yolculukSureLbl: TclProLabel;
+  yolculukUcretLbl: TclProLabel;
+  yolculukIlerlemePanel: TclProPanel;
+  yolculukIlerlemeBar: TclProPanel;
+  sosBtn: TclProButton;
+  paylasBtn: TclProButton;
+  iptalBtn: TclProButton;
+  durumIleriBtn: TclProButton;
+
+  navBar: TclProPanel;
+  navAnaBtn: TclProButton;
+  navGecmisBtn: TclProButton;
+  navFavoriBtn: TclProButton;
+  navAyarBtn: TclProButton;
+
+  onayOverlay: TclProPanel;
+  onayKart: TclProPanel;
+  onayBaslikLbl: TclProLabel;
+  onayMesajLbl: TclProLabel;
+  onayEvetBtn: TclProButton;
+  onayHayirBtn: TclProButton;
+
+  secilenTip: String;
+  secilenOdeme: String;
+  aktifKullaniciID: Integer;
+  aktifKullaniciAdSoyad: String;
+  aktifKullaniciTelefon: String;
+  seciliSurucuID: Integer;
+  seciliSurucuAd: String;
+  seciliSurucuPuan: String;
+  seciliSurucuArac: String;
+  seciliSurucuPlaka: String;
+  hesapMesafe: Integer;
+  hesapSure: Integer;
+  hesapUcret: Integer;
+  indirimTutar: Integer;
+  netUcret: Integer;
+  promoKodu: String;
+  promoID: Integer;
+  dbyolu: String;
+  favAdres1: String;
+  favAdres2: String;
+  favAdres3: String;
+  onayTipi: String;
+  aktifYolculukID: Integer;
+  yolculukDurum: String;
+  paylasimKodu: String;
+  durakSayisi: Integer;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void tipPasif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#8b8b8b');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  btn.clProSettings.BorderWidth = 0;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void tipAktif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#F5C400');
+  btn.clProSettings.BorderWidth = 0;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void odemePasif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#8b8b8b');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  btn.clProSettings.BorderWidth = 1;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void odemeAktif(btn: TclProButton);
+{
+  btn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a3a1a');
+  btn.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+  btn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50');
+  btn.clProSettings.BorderWidth = 1;
+  btn.SetclProSettings(btn.clProSettings);
+}
+
+void durakGuncelle;
+{
+  if (durakSayisi == 0)
+  {
+    durak1Panel.Visible = False;
+    durak1Panel.Height = 0;
+    ayracCizgi2.Visible = False;
+    ayracCizgi2.Height = 0;
+    durak2Panel.Visible = False;
+    durak2Panel.Height = 0;
+    ayracCizgi3.Visible = False;
+    ayracCizgi3.Height = 0;
+    durakEkleBtn.Text = '+ Durak Ekle';
+    konumKart.Height = 130;
+  }
+  else
+  {
+    if (durakSayisi == 1)
+    {
+      durak1Panel.Visible = True;
+      durak1Panel.Height = 50;
+      ayracCizgi2.Visible = True;
+      ayracCizgi2.Height = 1;
+      durak2Panel.Visible = False;
+      durak2Panel.Height = 0;
+      ayracCizgi3.Visible = False;
+      ayracCizgi3.Height = 0;
+      durakEkleBtn.Text = '+ 2. Durak Ekle';
+      konumKart.Height = 195;
+    }
+    else
+    {
+      durak1Panel.Visible = True;
+      durak1Panel.Height = 50;
+      ayracCizgi2.Visible = True;
+      ayracCizgi2.Height = 1;
+      durak2Panel.Visible = True;
+      durak2Panel.Height = 50;
+      ayracCizgi3.Visible = True;
+      ayracCizgi3.Height = 1;
+      durakEkleBtn.Text = 'Durak dolu';
+      konumKart.Height = 260;
+    }
+  }
+}
+
+void surucuYukle;
+var
+  v_offset: Integer;
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+
+  if (secilenTip == 'v')
+  {
+    v_offset = 2;
+  }
+  else
+  {
+    if (secilenTip == 'k')
+    {
+      v_offset = 1;
+    }
+    else
+    {
+      v_offset = 0;
+    }
+  }
+
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID, surucu_ad, surucu_puan, surucu_arac, surucu_plaka FROM TblSurucular WHERE surucu_durum = ' + QuotedStr('musait') + ' AND surucu_aktif = 1 ORDER BY ID ASC LIMIT 1 OFFSET ' + IntToStr(v_offset);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    seciliSurucuID = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+    seciliSurucuAd = clomosy.DBSQLiteQuery.FieldByName('surucu_ad').AsString;
+    seciliSurucuPuan = clomosy.DBSQLiteQuery.FieldByName('surucu_puan').AsString;
+    seciliSurucuArac = clomosy.DBSQLiteQuery.FieldByName('surucu_arac').AsString;
+    seciliSurucuPlaka = clomosy.DBSQLiteQuery.FieldByName('surucu_plaka').AsString;
+  }
+  else
+  {
+    seciliSurucuID = 0;
+    seciliSurucuAd = 'Surucu bulunamadi';
+    seciliSurucuPuan = '-';
+    seciliSurucuArac = '-';
+    seciliSurucuPlaka = '-';
+  }
+
+  surucuAdLbl.Text = seciliSurucuAd;
+  surucuDetayLbl.Text = seciliSurucuPuan + ' Puan  -  ' + seciliSurucuArac;
+  surucuPlakaLbl.Text = seciliSurucuPlaka;
+  surucuAvatarLbl.Text = Copy(seciliSurucuAd, 1, 1);
+}
+
+
+
+
+
+
+
+
+void hesapla;
+var
+  v_toplamMesafe: Integer;
+{
+  if ((neredenEdit.Text == '') || (nereyeEdit.Text == ''))
+  {
+    hesapMesafe = 0;
+    hesapSure = 0;
+    hesapUcret = 0;
+    indirimTutar = 0;
+    netUcret = 0;
+    sureDegerLbl.Text = '- dk';
+    ucretDegerLbl.Text = '- TL';
+    Exit;
+  }
+
+  v_toplamMesafe = Length(neredenEdit.Text) + Length(nereyeEdit.Text);
+
+  if (durakSayisi >= 1)
+  {
+    if (durak1Edit.Text <> '')
+    {
+      v_toplamMesafe = v_toplamMesafe + Length(durak1Edit.Text) + 3;
+    }
+  }
+
+  if (durakSayisi >= 2)
+  {
+    if (durak2Edit.Text <> '')
+    {
+      v_toplamMesafe = v_toplamMesafe + Length(durak2Edit.Text) + 3;
+    }
+  }
+
+  hesapMesafe = v_toplamMesafe;
+
+  if (hesapMesafe < 2)
+  {
+    hesapMesafe = 2;
+  }
+
+  if (secilenTip == 'k')
+  {
+    hesapSure = Round(hesapMesafe * 0.75);
+    hesapUcret = (hesapMesafe * 5) + 10;
+  }
+  else
+  {
+    if (secilenTip == 'v')
+    {
+      hesapSure = Round(hesapMesafe * 0.55);
+      hesapUcret = (hesapMesafe * 7) + 20;
+    }
+    else
+    {
+      hesapSure = hesapMesafe;
+      hesapUcret = (hesapMesafe * 3) + 5;
+    }
+  }
+
+  if (durakSayisi == 1)
+  {
+    hesapSure = hesapSure + 5;
+    hesapUcret = hesapUcret + 10;
+  }
+  else
+  {
+    if (durakSayisi == 2)
+    {
+      hesapSure = hesapSure + 10;
+      hesapUcret = hesapUcret + 20;
+    }
+  }
+
+  netUcret = hesapUcret - indirimTutar;
+  if (netUcret < 0)
+  {
+    netUcret = 0;
+  }
+
+  sureDegerLbl.Text = IntToStr(hesapSure) + ' dk';
+
+  if (indirimTutar > 0)
+  {
+    ucretDegerLbl.Text = IntToStr(netUcret) + ' TL';
+  }
+  else
+  {
+    ucretDegerLbl.Text = IntToStr(hesapUcret) + ' TL';
+  }
+}
+
+void tipGuncelle;
+{
+  tipPasif(standartBtn);
+  tipPasif(konforBtn);
+  tipPasif(vipBtn);
+
+  if (secilenTip == 'k')
+  {
+    tipAktif(konforBtn);
+  }
+  else
+  {
+    if (secilenTip == 'v')
+    {
+      tipAktif(vipBtn);
+    }
+    else
+    {
+      tipAktif(standartBtn);
+    }
+  }
+
+  surucuYukle;
+  hesapla;
+}
+
+void odemeGuncelle;
+{
+  odemePasif(odemeNakitBtn);
+  odemePasif(odemeKartBtn);
+
+  if (secilenOdeme == 'kart')
+  {
+    odemeAktif(odemeKartBtn);
+  }
+  else
+  {
+    odemeAktif(odemeNakitBtn);
+  }
+}
+
+void aktifKullaniciyiYukle;
+{
+  dbBaglan;
+  aktifKullaniciID = 0;
+  aktifKullaniciAdSoyad = '';
+  aktifKullaniciTelefon = '';
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'SELECT KullaniciID FROM TblAktifKullanici';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    aktifKullaniciID = clomosy.DBSQLiteQuery.FieldByName('KullaniciID').AsInteger;
+  }
+
+  if (aktifKullaniciID > 0)
+  {
+    clomosy.DBSQLiteQuery.Close;
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'SELECT kullanici_ad, kullanici_soyad, kullanici_telefon FROM TblKullanicilar WHERE ID = ' + IntToStr(aktifKullaniciID);
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    if (not clomosy.DBSQLiteQuery.EOF)
+    {
+      aktifKullaniciAdSoyad =
+        clomosy.DBSQLiteQuery.FieldByName('kullanici_ad').AsString + ' ' +
+        clomosy.DBSQLiteQuery.FieldByName('kullanici_soyad').AsString;
+      aktifKullaniciTelefon = clomosy.DBSQLiteQuery.FieldByName('kullanici_telefon').AsString;
+    }
+  }
+}
+
+void favorileriYukle;
+{
+  dbBaglan;
+  favAdres1 = '';
+  favAdres2 = '';
+  favAdres3 = '';
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT baslik, adres FROM TblFavoriler WHERE KullaniciID = ' + IntToStr(aktifKullaniciID) + ' ORDER BY ID ASC LIMIT 3';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    favAdres1 = clomosy.DBSQLiteQuery.FieldByName('adres').AsString;
+    favBtn1.Text = clomosy.DBSQLiteQuery.FieldByName('baslik').AsString;
+    clomosy.DBSQLiteQuery.Next;
+  }
+  else
+  {
+    favBtn1.Text = 'Ev';
+  }
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    favAdres2 = clomosy.DBSQLiteQuery.FieldByName('adres').AsString;
+    favBtn2.Text = clomosy.DBSQLiteQuery.FieldByName('baslik').AsString;
+    clomosy.DBSQLiteQuery.Next;
+  }
+  else
+  {
+    favBtn2.Text = 'Is';
+  }
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    favAdres3 = clomosy.DBSQLiteQuery.FieldByName('adres').AsString;
+    favBtn3.Text = clomosy.DBSQLiteQuery.FieldByName('baslik').AsString;
+    clomosy.DBSQLiteQuery.Next;
+  }
+  else
+  {
+    favBtn3.Text = 'Diger';
+  }
+}
+
+void bildirimEkle(baslik: String; mesaj: String; tip: String);
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT INTO TblBildirimler (KullaniciID, baslik, mesaj, tip, okundu, tarih) VALUES (' +
+    IntToStr(aktifKullaniciID) + ', ' +
+    QuotedStr(baslik) + ', ' +
+    QuotedStr(mesaj) + ', ' +
+    QuotedStr(tip) + ', 0, ' +
+    QuotedStr(DateTimeToStr(Now)) + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+}
+
+void paylasimKoduOlustur;
+var
+  v_kod: String;
+{
+  v_kod = 'TKS' + IntToStr(aktifYolculukID) + IntToStr(aktifKullaniciID) + IntToStr(Round(Now * 1000));
+  paylasimKodu = Copy(v_kod, 1, 12);
+}
+
+void guzergahMetniOlustur;
+var
+  v_guzergah: String;
+{
+  v_guzergah = neredenEdit.Text;
+
+   if (durakSayisi >= 1)
+  {
+    if (durak1Edit.Text <> '')
+    {
+      v_guzergah = v_guzergah + ' -> ' + durak1Edit.Text;
+    }
+  }
+
+  if (durakSayisi >= 2)
+  {
+    if (durak2Edit.Text <> '')
+    {
+      v_guzergah = v_guzergah + ' -> ' + durak2Edit.Text;
+    }
+  }
+
+  yolculukGuzergahLbl.Text = v_guzergah;
+}
+
+void yolculukPanelGoster;
+{
+  tipPanel.Visible = False;
+  konumKart.Visible = False;
+  favoriPanel.Visible = False;
+  odemePanel.Visible = False;
+  promoPanel.Visible = False;
+  bilgiSatir.Visible = False;
+  surucuKart.Visible = False;
+  cagirBtn.Visible = False;
+  durakEkleBtn.Visible = False;
+
+  yolculukPanel.Visible = True;
+  yolculukPanel.BringToFront;
+
+  guzergahMetniOlustur;
+
+  if (yolculukDurum == 'araniyor')
+  {
+    yolculukDurumLbl.Text = 'Taksi Araniyor...';
+    yolculukDurumAciklamaLbl.Text = 'Size en yakin surucu ataniyor';
+    yolculukIlerlemeBar.Width = 60;
+    iptalBtn.Visible = True;
+    sosBtn.Visible = False;
+    paylasBtn.Visible = False;
+    durumIleriBtn.Text = 'Surucu Bulundu (Simule)';
+    durumIleriBtn.Visible = True;
+  }
+  else
+  {
+    if (yolculukDurum == 'yolda')
+    {
+      yolculukDurumLbl.Text = 'Surucu Yolda';
+      yolculukDurumAciklamaLbl.Text = seciliSurucuAd + ' size dogru geliyor';
+      yolculukIlerlemeBar.Width = 120;
+      iptalBtn.Visible = True;
+      sosBtn.Visible = True;
+      paylasBtn.Visible = True;
+      durumIleriBtn.Text = 'Yolcu Bindi (Simule)';
+      durumIleriBtn.Visible = True;
+    }
+    else
+    {
+      if (yolculukDurum == 'bindi')
+      {
+        yolculukDurumLbl.Text = 'Yolculuk Basladi';
+        yolculukDurumAciklamaLbl.Text = 'Guzergah aktif';
+        yolculukIlerlemeBar.Width = 220;
+        iptalBtn.Visible = False;
+        sosBtn.Visible = True;
+        paylasBtn.Visible = True;
+        durumIleriBtn.Text = 'Yolculuk Bitti (Simule)';
+        durumIleriBtn.Visible = True;
+      }
+      else
+      {
+        if (yolculukDurum == 'tamamlandi')
+        {
+          yolculukDurumLbl.Text = 'Yolculuk Tamamlandi!';
+          yolculukDurumAciklamaLbl.Text = 'Iyi yolculuklar!';
+          yolculukIlerlemeBar.Width = 300;
+          iptalBtn.Visible = False;
+          sosBtn.Visible = False;
+          paylasBtn.Visible = False;
+          durumIleriBtn.Visible = False;
+        }
+        else
+        {
+          if (yolculukDurum == 'iptal')
+          {
+            yolculukDurumLbl.Text = 'Iptal Edildi';
+            yolculukDurumAciklamaLbl.Text = 'Yolculugunuz iptal edildi';
+            yolculukIlerlemeBar.Width = 0;
+            iptalBtn.Visible = False;
+            sosBtn.Visible = False;
+            paylasBtn.Visible = False;
+            durumIleriBtn.Visible = False;
+          }
+        }
+      }
+    }
+  }
+
+  yolculukSurucuLbl.Text = 'Surucu: ' + seciliSurucuAd;
+  yolculukPlakaLbl.Text = 'Plaka: ' + seciliSurucuPlaka + '  |  ' + seciliSurucuArac;
+  yolculukSureLbl.Text = 'Sure: ' + IntToStr(hesapSure) + ' dk  |  Durak: ' + IntToStr(durakSayisi);
+
+  if (indirimTutar > 0)
+  {
+    yolculukUcretLbl.Text = 'Ucret: ' + IntToStr(netUcret) + ' TL (' + secilenOdeme + ')';
+  }
+  else
+  {
+    yolculukUcretLbl.Text = 'Ucret: ' + IntToStr(hesapUcret) + ' TL (' + secilenOdeme + ')';
+  }
+}
+
+void yolculukPanelGizle;
+{
+  yolculukPanel.Visible = False;
+
+  tipPanel.Visible = True;
+  konumKart.Visible = True;
+  favoriPanel.Visible = True;
+  odemePanel.Visible = True;
+  promoPanel.Visible = True;
+  bilgiSatir.Visible = True;
+  surucuKart.Visible = True;
+  cagirBtn.Visible = True;
+  durakEkleBtn.Visible = True;
+}
+
+void onayGoster(baslik: String; mesaj: String; tip: String);
+{
+  onayTipi = tip;
+  onayBaslikLbl.Text = baslik;
+  onayMesajLbl.Text = mesaj;
+  onayOverlay.Visible = True;
+  onayOverlay.BringToFront;
+}
+
+void standartBtn_OnClick;
+{
+  secilenTip = 's';
+  tipGuncelle;
+}
+
+void konforBtn_OnClick;
+{
+  secilenTip = 'k';
+  tipGuncelle;
+}
+
+void vipBtn_OnClick;
+{
+  secilenTip = 'v';
+  tipGuncelle;
+}
+
+void odemeNakitBtn_OnClick;
+{
+  secilenOdeme = 'nakit';
+  odemeGuncelle;
+}
+
+void odemeKartBtn_OnClick;
+{
+  secilenOdeme = 'kart';
+  odemeGuncelle;
+}
+
+void neredenEdit_OnChange;
+{
+  hesapla;
+}
+
+void nereyeEdit_OnChange;
+{
+  hesapla;
+}
+
+void durak1Edit_OnChange;
+{
+  hesapla;
+}
+
+void durak2Edit_OnChange;
+{
+  hesapla;
+}
+
+void durakEkleBtn_OnClick;
+{
+  if (durakSayisi < 2)
+  {
+    durakSayisi = durakSayisi + 1;
+    durakGuncelle;
+    hesapla;
+  }
+  else
+  {
+    ShowMessage('Maksimum 2 durak ekleyebilirsiniz.');
+  }
+}
+
+void durak1SilBtn_OnClick;
+{
+  if (durakSayisi == 2)
+  {
+    durak1Edit.Text = durak2Edit.Text;
+    durak2Edit.Text = '';
+    durakSayisi = 1;
+  }
+  else
+  {
+    durak1Edit.Text = '';
+    durakSayisi = 0;
+  }
+
+  durakGuncelle;
+  hesapla;
+}
+
+void durak2SilBtn_OnClick;
+{
+  durak2Edit.Text = '';
+  durakSayisi = 1;
+  durakGuncelle;
+  hesapla;
+}
+
+void favBtn1_OnClick;
+{
+  if (favAdres1 == '')
+  {
+    onayGoster('Favori Yok', 'Henuz favori adresiniz yok. Eklemek ister misiniz?', 'fav');
+    Exit;
+  }
+  nereyeEdit.Text = favAdres1;
+  hesapla;
+}
+
+void favBtn2_OnClick;
+{
+  if (favAdres2 == '')
+  {
+    onayGoster('Favori Yok', 'Henuz favori adresiniz yok. Eklemek ister misiniz?', 'fav');
+    Exit;
+  }
+  nereyeEdit.Text = favAdres2;
+  hesapla;
+}
+
+void favBtn3_OnClick;
+{
+  if (favAdres3 == '')
+  {
+    onayGoster('Favori Yok', 'Henuz favori adresiniz yok. Eklemek ister misiniz?', 'fav');
+    Exit;
+  }
+  nereyeEdit.Text = favAdres3;
+  hesapla;
+}
+
+void promoUygulaBtn_OnClick;
+var
+  v_yuzde, v_tutar, v_min, v_max, v_kullanim: Integer;
+  v_promoKod: String;
+{
+  v_promoKod = promoEdit.Text;
+
+  if (v_promoKod == '')
+  {
+    promoSonucLbl.Text = 'Kod girin';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    Exit;
+  }
+
+  if (hesapUcret <= 0)
+  {
+    promoSonucLbl.Text = 'Once konum girin';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    Exit;
+  }
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID, indirim_yuzde, indirim_tutar, min_ucret, max_kullanim, kullanim_sayisi FROM TblPromosyonlar WHERE kod = ' +
+    QuotedStr(v_promoKod) + ' AND aktif = 1';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.EOF)
+  {
+    promoSonucLbl.Text = 'Gecersiz kod!';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    indirimTutar = 0;
+    promoID = 0;
+    promoKodu = '';
+    hesapla;
+    Exit;
+  }
+
+  promoID = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+  v_yuzde = clomosy.DBSQLiteQuery.FieldByName('indirim_yuzde').AsInteger;
+  v_tutar = clomosy.DBSQLiteQuery.FieldByName('indirim_tutar').AsInteger;
+  v_min = clomosy.DBSQLiteQuery.FieldByName('min_ucret').AsInteger;
+  v_max = clomosy.DBSQLiteQuery.FieldByName('max_kullanim').AsInteger;
+  v_kullanim = clomosy.DBSQLiteQuery.FieldByName('kullanim_sayisi').AsInteger;
+
+  if (v_kullanim >= v_max)
+  {
+    promoSonucLbl.Text = 'Kod limiti doldu!';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    indirimTutar = 0;
+    promoID = 0;
+    hesapla;
+    Exit;
+  }
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT COUNT(*) as sayi FROM TblKullanilanPromosyonlar WHERE KullaniciID = ' + IntToStr(aktifKullaniciID) +
+    ' AND PromosyonID = ' + IntToStr(promoID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger > 0)
+  {
+    promoSonucLbl.Text = 'Zaten kullandiniz!';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    indirimTutar = 0;
+    promoID = 0;
+    hesapla;
+    Exit;
+  }
+
+  if (hesapUcret < v_min)
+  {
+    promoSonucLbl.Text = 'Min. ' + IntToStr(v_min) + ' TL!';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    indirimTutar = 0;
+    promoID = 0;
+    hesapla;
+    Exit;
+  }
+
+  if (v_yuzde > 0)
+  {
+    indirimTutar = Round(hesapUcret * v_yuzde / 100);
+    promoKodu = v_promoKod;
+    promoSonucLbl.Text = '%' + IntToStr(v_yuzde) + ' -' + IntToStr(indirimTutar) + ' TL';
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+  }
+  else
+  {
+    if (v_tutar > 0)
+    {
+      indirimTutar = v_tutar;
+      promoKodu = v_promoKod;
+      promoSonucLbl.Text = IntToStr(v_tutar) + ' TL indirim!';
+      promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+      promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+    }
+  }
+
+  hesapla;
+}
+
+void menuBtn_OnClick;
+{
+  onayGoster('Cikis Yap', 'Hesabinizdan cikis yapmak istediginize emin misiniz?', 'cikis');
+}
+
+void durumIleriBtn_OnClick;
+{
+  dbBaglan;
+
+  if (yolculukDurum == 'araniyor')
+  {
+    yolculukDurum = 'yolda';
+    clomosy.DBSQLiteQuery.Close;
+    clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblYolculuklar SET durum = ' + QuotedStr('yolda') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    bildirimEkle('Surucu Yolda', seciliSurucuAd + ' size dogru geliyor.', 'bilgi');
+  }
+  else
+  {
+    if (yolculukDurum == 'yolda')
+    {
+      yolculukDurum = 'bindi';
+      clomosy.DBSQLiteQuery.Close;
+      clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblYolculuklar SET durum = ' + QuotedStr('bindi') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+      bildirimEkle('Yolculuk Basladi', 'Yolculugunuz basladi.', 'bilgi');
+    }
+    else
+    {
+      if (yolculukDurum == 'bindi')
+      {
+        yolculukDurum = 'tamamlandi';
+        clomosy.DBSQLiteQuery.Close;
+        clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblYolculuklar SET durum = ' + QuotedStr('tamamlandi') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+        clomosy.DBSQLiteQuery.OpenOrExecute;
+
+        clomosy.DBSQLiteQuery.Close;
+        clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('musait') + ' WHERE ID = ' + IntToStr(seciliSurucuID);
+        clomosy.DBSQLiteQuery.OpenOrExecute;
+
+        bildirimEkle('Yolculuk Tamamlandi', 'Ucret: ' + IntToStr(netUcret) + ' TL', 'bilgi');
+
+        if (promoID > 0)
+        {
+          clomosy.DBSQLiteQuery.Close;
+          clomosy.DBSQLiteQuery.SQL.Text =
+            'INSERT INTO TblKullanilanPromosyonlar (KullaniciID, PromosyonID, YolculukID, tarih) VALUES (' +
+            IntToStr(aktifKullaniciID) + ', ' + IntToStr(promoID) + ', ' + IntToStr(aktifYolculukID) + ', ' +
+            QuotedStr(DateTimeToStr(Now)) + ')';
+          clomosy.DBSQLiteQuery.OpenOrExecute;
+
+          clomosy.DBSQLiteQuery.Close;
+          clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblPromosyonlar SET kullanim_sayisi = kullanim_sayisi + 1 WHERE ID = ' + IntToStr(promoID);
+          clomosy.DBSQLiteQuery.OpenOrExecute;
+        }
+      }
+    }
+  }
+
+  yolculukPanelGoster;
+
+  if (yolculukDurum == 'tamamlandi')
+  {
+    onayGoster('Yolculuk Tamamlandi', 'Yolculugunuzu degerlendirmek ister misiniz?', 'deger');
+  }
+}
+
+void iptalBtn_OnClick;
+{
+  onayGoster('Yolculugu Iptal Et', 'Iptal etmek istediginize emin misiniz?', 'iptal');
+}
+
+void sosBtn_OnClick;
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT INTO TblSOS (KullaniciID, YolculukID, mesaj, tarih) VALUES (' +
+    IntToStr(aktifKullaniciID) + ', ' + IntToStr(aktifYolculukID) + ', ' +
+    QuotedStr('ACIL! Surucu: ' + seciliSurucuAd + ' Plaka: ' + seciliSurucuPlaka) + ', ' +
+    QuotedStr(DateTimeToStr(Now)) + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  bildirimEkle('ACIL YARDIM', 'SOS sinyali gonderildi.', 'acil');
+
+  ShowMessage('ACIL YARDIM SINYALI GONDERILDI!' + #13#10 + 'Surucu: ' + seciliSurucuAd + #13#10 + 'Plaka: ' + seciliSurucuPlaka);
+}
+
+void paylasBtn_OnClick;
+{
+  paylasimKoduOlustur;
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT INTO TblPaylasimlar (YolculukID, KullaniciID, paylasim_kodu, aktif, tarih) VALUES (' +
+    IntToStr(aktifYolculukID) + ', ' + IntToStr(aktifKullaniciID) + ', ' +
+    QuotedStr(paylasimKodu) + ', 1, ' + QuotedStr(DateTimeToStr(Now)) + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  bildirimEkle('Yolculuk Paylasim', 'Kod: ' + paylasimKodu, 'bilgi');
+
+  ShowMessage('Paylasim Kodu: ' + paylasimKodu + #13#10 + 'Bu kodu yakinlarinizla paylasin.');
+}
+
+void onayEvetBtn_OnClick;
+{
+  onayOverlay.Visible = False;
+
+  if (onayTipi == 'cikis')
+  {
+    dbBaglan;
+    clomosy.DBSQLiteQuery.Close;
+    clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblAktifKullanici SET KullaniciID = 0';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    clomosy.RunUnit('uGiris');
+    formAna.Close;
+  }
+  else
+  {
+    if (onayTipi == 'fav')
+    {
+      clomosy.RunUnit('uFavoriler');
+      formAna.Close;
+    }
+    else
+    {
+      if (onayTipi == 'deger')
+      {
+        clomosy.RunUnit('uDegerlendirme');
+        formAna.Close;
+      }
+      else
+      {
+        if (onayTipi == 'iptal')
+        {
+          yolculukDurum = 'iptal';
+          dbBaglan;
+          clomosy.DBSQLiteQuery.Close;
+          clomosy.DBSQLiteQuery.SQL.Text =
+            'UPDATE TblYolculuklar SET durum = ' + QuotedStr('iptal') +
+            ', iptal_zamani = ' + QuotedStr(DateTimeToStr(Now)) +
+            ', iptal_nedeni = ' + QuotedStr('Kullanici iptal etti') +
+            ' WHERE ID = ' + IntToStr(aktifYolculukID);
+          clomosy.DBSQLiteQuery.OpenOrExecute;
+
+          clomosy.DBSQLiteQuery.Close;
+          clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('musait') + ' WHERE ID = ' + IntToStr(seciliSurucuID);
+          clomosy.DBSQLiteQuery.OpenOrExecute;
+
+          bildirimEkle('Yolculuk Iptal', 'Yolculugunuz iptal edildi.', 'bilgi');
+          ShowMessage('Yolculugunuz iptal edildi.');
+
+          yolculukPanelGizle;
+          neredenEdit.Text = '';
+          nereyeEdit.Text = '';
+          durak1Edit.Text = '';
+          durak2Edit.Text = '';
+          durakSayisi = 0;
+          durakGuncelle;
+          indirimTutar = 0;
+          promoID = 0;
+          promoKodu = '';
+          promoSonucLbl.Text = '';
+          promoEdit.Text = '';
+          hesapla;
+        }
+      }
+    }
+  }
+}
+
+void onayHayirBtn_OnClick;
+{
+  onayOverlay.Visible = False;
+
+  if (onayTipi == 'deger')
+  {
+    yolculukPanelGizle;
+    neredenEdit.Text = '';
+    nereyeEdit.Text = '';
+    durak1Edit.Text = '';
+    durak2Edit.Text = '';
+    durakSayisi = 0;
+    durakGuncelle;
+    indirimTutar = 0;
+    promoID = 0;
+    promoKodu = '';
+    promoSonucLbl.Text = '';
+    promoEdit.Text = '';
+    hesapla;
+  }
+}
+
+void navAnaBtn_OnClick;
+{
+}
+
+void navGecmisBtn_OnClick;
+{
+  clomosy.RunUnit('uGecmis');
+  formAna.Close;
+}
+
+void navFavoriBtn_OnClick;
+{
+  clomosy.RunUnit('uFavoriler');
+  formAna.Close;
+}
+
+void navAyarBtn_OnClick;
+{
+  clomosy.RunUnit('uAyarlar');
+  formAna.Close;
+}
+
+void cagirBtn_OnClick;
+var
+  v_tarih, v_guzergah: String;
+{
+  if (neredenEdit.Text == '')
+  {
+    ShowMessage('Kalkis noktasini girin.');
+    Exit;
+  }
+  if (nereyeEdit.Text == '')
+  {
+    ShowMessage('Varis noktasini girin.');
+    Exit;
+  }
+  if (seciliSurucuID == 0)
+  {
+    ShowMessage('Uygun surucu bulunamadi.');
+    Exit;
+  }
+
+  hesapla;
+
+  netUcret = hesapUcret - indirimTutar;
+  if (netUcret < 0)
+  {
+    netUcret = 0;
+  }
+
+  v_guzergah = neredenEdit.Text;
+
+  if (durakSayisi >= 1)
+  {
+    if (durak1Edit.Text <> '')
+    {
+      v_guzergah = v_guzergah + ' -> ' + durak1Edit.Text;
+    }
+  }
+
+  if (durakSayisi >= 2)
+  {
+    if (durak2Edit.Text <> '')
+    {
+      v_guzergah = v_guzergah + ' -> ' + durak2Edit.Text;
+    }
+  }
+
+  v_guzergah = v_guzergah + ' -> ' + nereyeEdit.Text;
+
+  dbBaglan;
+  v_tarih = DateTimeToStr(Now);
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+  'INSERT INTO TblYolculuklar (KullaniciID, SurucuID, nereden, nereye, arac_tipi, mesafe_metre, sure_saniye, ucret, indirim, net_ucret, odeme_yontemi, promosyon_kodu, surucu_ad, plaka, tarih, durum) VALUES (' +
+    IntToStr(aktifKullaniciID) + ', ' +
+    IntToStr(seciliSurucuID) + ', ' +
+    QuotedStr(neredenEdit.Text) + ', ' +
+    QuotedStr(v_guzergah) + ', ' +
+    QuotedStr(secilenTip) + ', ' +
+    IntToStr(hesapMesafe) + ', ' +
+    IntToStr(hesapSure) + ', ' +
+    IntToStr(hesapUcret) + ', ' +
+    IntToStr(indirimTutar) + ', ' +
+    IntToStr(netUcret) + ', ' +
+    QuotedStr(secilenOdeme) + ', ' +
+    QuotedStr(promoKodu) + ', ' +
+    QuotedStr(seciliSurucuAd) + ', ' +
+    QuotedStr(seciliSurucuPlaka) + ', ' +
+    QuotedStr(v_tarih) + ', ' +
+    QuotedStr('araniyor') + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID FROM TblYolculuklar WHERE KullaniciID = ' + IntToStr(aktifKullaniciID) + ' ORDER BY ID DESC LIMIT 1';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  aktifYolculukID = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('mesgul') + ' WHERE ID = ' + IntToStr(seciliSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  bildirimEkle('Taksi Cagirildi', 'Surucu: ' + seciliSurucuAd + ' | Durak: ' + IntToStr(durakSayisi), 'bilgi');
+
+  yolculukDurum = 'araniyor';
+  yolculukPanelGoster;
+}
+
+{
+  aktifKullaniciyiYukle;
+
+  if (aktifKullaniciID <= 0)
+  {
+    clomosy.RunUnit('uGiris');
+  }
+  else
+  {
+    secilenTip = 's';
+    secilenOdeme = 'nakit';
+    hesapMesafe = 0;
+    hesapSure = 0;
+    hesapUcret = 0;
+    indirimTutar = 0;
+    netUcret = 0;
+    promoKodu = '';
+    promoID = 0;
+    onayTipi = '';
+    aktifYolculukID = 0;
+    yolculukDurum = '';
+    paylasimKodu = '';
+    seciliSurucuID = 0;
+    durakSayisi = 0;
+
+    formAna = TclForm.Create(Self);
+    formAna.SetFormColor('#0a0a0a', '', clGNone);
+
+    headerPanel = formAna.AddNewProPanel(formAna, 'headerPanel');
+    headerPanel.Align = alTop;
+    headerPanel.Height = 90;
+    headerPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    headerPanel.clProSettings.BorderWidth = 0;
+    headerPanel.SetclProSettings(headerPanel.clProSettings);
+
+    headerSag = formAna.AddNewProPanel(headerPanel, 'headerSag');
+    headerSag.Align = alRight;
+    headerSag.Width = 110;
+    headerSag.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    headerSag.clProSettings.BorderWidth = 0;
+    headerSag.SetclProSettings(headerSag.clProSettings);
+
+    menuBtn = formAna.AddNewProButton(headerSag, 'menuBtn', '...');
+    menuBtn.Align = alRight;
+    menuBtn.Width = 42;
+    menuBtn.Margins.Top = 24;
+    menuBtn.Margins.Right = 14;
+    menuBtn.Margins.Bottom = 24;
+    menuBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1f1f1f');
+    menuBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    menuBtn.clProSettings.FontSize = 16;
+    menuBtn.clProSettings.FontHorzAlign = palCenter;
+    menuBtn.clProSettings.FontVertAlign = palCenter;
+    menuBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    menuBtn.clProSettings.IsRound = True;
+    menuBtn.clProSettings.RoundHeight = 10;
+    menuBtn.clProSettings.RoundWidth = 10;
+    menuBtn.clProSettings.BorderWidth = 0;
+    menuBtn.SetclProSettings(menuBtn.clProSettings);
+    formAna.AddNewEvent(menuBtn, tbeOnClick, 'menuBtn_OnClick');
+
+    profilCircle = formAna.AddNewProPanel(headerSag, 'profilCircle');
+    profilCircle.Align = alRight;
+    profilCircle.Width = 46;
+    profilCircle.Margins.Top = 22;
+    profilCircle.Margins.Right = 6;
+    profilCircle.Margins.Bottom = 22;
+    profilCircle.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    profilCircle.clProSettings.BorderWidth = 0;
+    profilCircle.clProSettings.IsRound = True;
+    profilCircle.clProSettings.RoundHeight = 23;
+    profilCircle.clProSettings.RoundWidth = 23;
+    profilCircle.SetclProSettings(profilCircle.clProSettings);
+
+    profilLbl = formAna.AddNewProLabel(profilCircle, 'profilLbl', Copy(aktifKullaniciAdSoyad, 1, 1));
+    profilLbl.Align = alClient;
+    profilLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+    profilLbl.clProSettings.FontSize = 18;
+    profilLbl.clProSettings.FontHorzAlign = palCenter;
+    profilLbl.clProSettings.FontVertAlign = palCenter;
+    profilLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    profilLbl.SetclProSettings(profilLbl.clProSettings);
+
+    headerSol = formAna.AddNewProPanel(headerPanel, 'headerSol');
+    headerSol.Align = alClient;
+    headerSol.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    headerSol.clProSettings.BorderWidth = 0;
+    headerSol.SetclProSettings(headerSol.clProSettings);
+
+    hosgeldinLbl = formAna.AddNewProLabel(headerSol, 'hosgeldinLbl', 'Hos geldiniz, ' + aktifKullaniciAdSoyad);
+    hosgeldinLbl.Align = alTop;
+    hosgeldinLbl.Height = 22;
+    hosgeldinLbl.Margins.Top = 22;
+    hosgeldinLbl.Margins.Left = 18;
+    hosgeldinLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d');
+    hosgeldinLbl.clProSettings.FontSize = 13;
+    hosgeldinLbl.SetclProSettings(hosgeldinLbl.clProSettings);
+
+    baslikLbl = formAna.AddNewProLabel(headerSol, 'baslikLbl', 'Nereye gidiyorsunuz?');
+    baslikLbl.Align = alTop;
+    baslikLbl.Height = 32;
+    baslikLbl.Margins.Left = 18;
+    baslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    baslikLbl.clProSettings.FontSize = 22;
+    baslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    baslikLbl.SetclProSettings(baslikLbl.clProSettings);
+
+    // Nav bar ve alt butonlar ayni kaliyor - kisaltiyorum
+    navBar = formAna.AddNewProPanel(formAna, 'navBar');
+    navBar.Align = alBottom;
+    navBar.Height = 64;
+    navBar.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111');
+    navBar.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222');
+    navBar.clProSettings.BorderWidth = 1;
+    navBar.SetclProSettings(navBar.clProSettings);
+
+    navAnaBtn = formAna.AddNewProButton(navBar, 'navAnaBtn', 'Ana');
+    navAnaBtn.Align = alLeft; navAnaBtn.Width = 95; navAnaBtn.Margins.Top = 8; navAnaBtn.Margins.Left = 4; navAnaBtn.Margins.Right = 2; navAnaBtn.Margins.Bottom = 8;
+    navAnaBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1f1f1f'); navAnaBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); navAnaBtn.clProSettings.FontSize = 13; navAnaBtn.clProSettings.FontHorzAlign = palCenter; navAnaBtn.clProSettings.FontVertAlign = palCenter; navAnaBtn.clProSettings.TextSettings.Font.Style = [fsBold]; navAnaBtn.clProSettings.IsRound = True; navAnaBtn.clProSettings.RoundHeight = 10; navAnaBtn.clProSettings.RoundWidth = 10; navAnaBtn.clProSettings.BorderWidth = 0;
+    navAnaBtn.SetclProSettings(navAnaBtn.clProSettings); formAna.AddNewEvent(navAnaBtn, tbeOnClick, 'navAnaBtn_OnClick');
+
+    navGecmisBtn = formAna.AddNewProButton(navBar, 'navGecmisBtn', 'Gecmis');
+    navGecmisBtn.Align = alLeft; navGecmisBtn.Width = 95; navGecmisBtn.Margins.Top = 8; navGecmisBtn.Margins.Left = 2; navGecmisBtn.Margins.Right = 2; navGecmisBtn.Margins.Bottom = 8;
+    navGecmisBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); navGecmisBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); navGecmisBtn.clProSettings.FontSize = 13; navGecmisBtn.clProSettings.FontHorzAlign = palCenter; navGecmisBtn.clProSettings.FontVertAlign = palCenter; navGecmisBtn.clProSettings.IsRound = True; navGecmisBtn.clProSettings.RoundHeight = 10; navGecmisBtn.clProSettings.RoundWidth = 10; navGecmisBtn.clProSettings.BorderWidth = 0;
+    navGecmisBtn.SetclProSettings(navGecmisBtn.clProSettings); formAna.AddNewEvent(navGecmisBtn, tbeOnClick, 'navGecmisBtn_OnClick');
+
+    navFavoriBtn = formAna.AddNewProButton(navBar, 'navFavoriBtn', 'Favori');
+    navFavoriBtn.Align = alLeft; navFavoriBtn.Width = 95; navFavoriBtn.Margins.Top = 8; navFavoriBtn.Margins.Left = 2; navFavoriBtn.Margins.Right = 2; navFavoriBtn.Margins.Bottom = 8;
+    navFavoriBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); navFavoriBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); navFavoriBtn.clProSettings.FontSize = 13; navFavoriBtn.clProSettings.FontHorzAlign = palCenter; navFavoriBtn.clProSettings.FontVertAlign = palCenter; navFavoriBtn.clProSettings.IsRound = True; navFavoriBtn.clProSettings.RoundHeight = 10; navFavoriBtn.clProSettings.RoundWidth = 10; navFavoriBtn.clProSettings.BorderWidth = 0;
+    navFavoriBtn.SetclProSettings(navFavoriBtn.clProSettings); formAna.AddNewEvent(navFavoriBtn, tbeOnClick, 'navFavoriBtn_OnClick');
+
+    navAyarBtn = formAna.AddNewProButton(navBar, 'navAyarBtn', 'Ayarlar');
+    navAyarBtn.Align = alLeft; navAyarBtn.Width = 95; navAyarBtn.Margins.Top = 8; navAyarBtn.Margins.Left = 2; navAyarBtn.Margins.Right = 4; navAyarBtn.Margins.Bottom = 8;
+    navAyarBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); navAyarBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); navAyarBtn.clProSettings.FontSize = 13; navAyarBtn.clProSettings.FontHorzAlign = palCenter; navAyarBtn.clProSettings.FontVertAlign = palCenter; navAyarBtn.clProSettings.IsRound = True; navAyarBtn.clProSettings.RoundHeight = 10; navAyarBtn.clProSettings.RoundWidth = 10; navAyarBtn.clProSettings.BorderWidth = 0;
+    navAyarBtn.SetclProSettings(navAyarBtn.clProSettings); formAna.AddNewEvent(navAyarBtn, tbeOnClick, 'navAyarBtn_OnClick');
+
+    cagirBtn = formAna.AddNewProButton(formAna, 'cagirBtn', 'Taksi Cagir');
+    cagirBtn.Align = alBottom; cagirBtn.Height = 58; cagirBtn.Margins.Left = 14; cagirBtn.Margins.Right = 14; cagirBtn.Margins.Bottom = 6;
+    cagirBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); cagirBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111'); cagirBtn.clProSettings.FontSize = 17; cagirBtn.clProSettings.FontHorzAlign = palCenter; cagirBtn.clProSettings.FontVertAlign = palCenter; cagirBtn.clProSettings.TextSettings.Font.Style = [fsBold]; cagirBtn.clProSettings.IsRound = True; cagirBtn.clProSettings.RoundHeight = 14; cagirBtn.clProSettings.RoundWidth = 14; cagirBtn.clProSettings.BorderWidth = 0;
+    cagirBtn.SetclProSettings(cagirBtn.clProSettings); formAna.AddNewEvent(cagirBtn, tbeOnClick, 'cagirBtn_OnClick');
+
+    // Tip secimi
+    tipPanel = formAna.AddNewProPanel(formAna, 'tipPanel');
+    tipPanel.Align = alTop; tipPanel.Height = 58; tipPanel.Margins.Top = 8; tipPanel.Margins.Left = 14; tipPanel.Margins.Right = 14;
+    tipPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); tipPanel.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); tipPanel.clProSettings.BorderWidth = 1; tipPanel.clProSettings.IsRound = True; tipPanel.clProSettings.RoundHeight = 14; tipPanel.clProSettings.RoundWidth = 14;
+    tipPanel.SetclProSettings(tipPanel.clProSettings);
+
+    standartBtn = formAna.AddNewProButton(tipPanel, 'standartBtn', 'Standart');
+    standartBtn.Align = alLeft; standartBtn.Width = 110; standartBtn.Margins.Top = 6; standartBtn.Margins.Left = 6; standartBtn.Margins.Right = 3; standartBtn.Margins.Bottom = 6;
+    standartBtn.clProSettings.FontSize = 13; standartBtn.clProSettings.FontHorzAlign = palCenter; standartBtn.clProSettings.FontVertAlign = palCenter; standartBtn.clProSettings.IsRound = True; standartBtn.clProSettings.RoundHeight = 10; standartBtn.clProSettings.RoundWidth = 10; standartBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    standartBtn.SetclProSettings(standartBtn.clProSettings); formAna.AddNewEvent(standartBtn, tbeOnClick, 'standartBtn_OnClick');
+
+    konforBtn = formAna.AddNewProButton(tipPanel, 'konforBtn', 'Konfor');
+    konforBtn.Align = alLeft; konforBtn.Width = 110; konforBtn.Margins.Top = 6; konforBtn.Margins.Left = 3; konforBtn.Margins.Right = 3; konforBtn.Margins.Bottom = 6;
+    konforBtn.clProSettings.FontSize = 13; konforBtn.clProSettings.FontHorzAlign = palCenter; konforBtn.clProSettings.FontVertAlign = palCenter; konforBtn.clProSettings.IsRound = True; konforBtn.clProSettings.RoundHeight = 10; konforBtn.clProSettings.RoundWidth = 10; konforBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    konforBtn.SetclProSettings(konforBtn.clProSettings); formAna.AddNewEvent(konforBtn, tbeOnClick, 'konforBtn_OnClick');
+
+    vipBtn = formAna.AddNewProButton(tipPanel, 'vipBtn', 'VIP');
+    vipBtn.Align = alLeft; vipBtn.Width = 110; vipBtn.Margins.Top = 6; vipBtn.Margins.Left = 3; vipBtn.Margins.Right = 6; vipBtn.Margins.Bottom = 6;
+    vipBtn.clProSettings.FontSize = 13; vipBtn.clProSettings.FontHorzAlign = palCenter; vipBtn.clProSettings.FontVertAlign = palCenter; vipBtn.clProSettings.IsRound = True; vipBtn.clProSettings.RoundHeight = 10; vipBtn.clProSettings.RoundWidth = 10; vipBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    vipBtn.SetclProSettings(vipBtn.clProSettings); formAna.AddNewEvent(vipBtn, tbeOnClick, 'vipBtn_OnClick');
+
+    // Konum karti - coklu durak destekli
+    konumKart = formAna.AddNewProPanel(formAna, 'konumKart');
+    konumKart.Align = alTop; konumKart.Height = 130; konumKart.Margins.Top = 10; konumKart.Margins.Left = 14; konumKart.Margins.Right = 14;
+    konumKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); konumKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); konumKart.clProSettings.BorderWidth = 1; konumKart.clProSettings.IsRound = True; konumKart.clProSettings.RoundHeight = 16; konumKart.clProSettings.RoundWidth = 16;
+    konumKart.SetclProSettings(konumKart.clProSettings);
+
+    // Nereden
+    neredenPanel = formAna.AddNewProPanel(konumKart, 'neredenPanel');
+    neredenPanel.Align = alTop; neredenPanel.Height = 50; neredenPanel.Margins.Top = 6; neredenPanel.Margins.Left = 6; neredenPanel.Margins.Right = 6;
+    neredenPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); neredenPanel.clProSettings.BorderWidth = 0;
+    neredenPanel.SetclProSettings(neredenPanel.clProSettings);
+
+    neredenDot = formAna.AddNewProPanel(neredenPanel, 'neredenDot');
+    neredenDot.Align = alLeft; neredenDot.Width = 22; neredenDot.Margins.Top = 19; neredenDot.Margins.Left = 12; neredenDot.Margins.Bottom = 19;
+    neredenDot.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); neredenDot.clProSettings.BorderWidth = 0; neredenDot.clProSettings.IsRound = True; neredenDot.clProSettings.RoundHeight = 6; neredenDot.clProSettings.RoundWidth = 6;
+    neredenDot.SetclProSettings(neredenDot.clProSettings);
+
+    neredenEdit = formAna.AddNewProEdit(neredenPanel, 'neredenEdit', 'Nereden?');
+    neredenEdit.Align = alClient; neredenEdit.Margins.Left = 8; neredenEdit.Margins.Right = 8; neredenEdit.Margins.Top = 4; neredenEdit.Margins.Bottom = 4;
+    neredenEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); neredenEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); neredenEdit.clProSettings.FontSize = 14; neredenEdit.clProSettings.BorderWidth = 0;
+    neredenEdit.SetclProSettings(neredenEdit.clProSettings); formAna.AddNewEvent(neredenEdit, tbeOnChange, 'neredenEdit_OnChange');
+
+    ayracCizgi1 = formAna.AddNewProPanel(konumKart, 'ayracCizgi1');
+    ayracCizgi1.Align = alTop; ayracCizgi1.Height = 1; ayracCizgi1.Margins.Left = 42; ayracCizgi1.Margins.Right = 14;
+    ayracCizgi1.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); ayracCizgi1.clProSettings.BorderWidth = 0;
+    ayracCizgi1.SetclProSettings(ayracCizgi1.clProSettings);
+
+    // Durak 1
+    durak1Panel = formAna.AddNewProPanel(konumKart, 'durak1Panel');
+    durak1Panel.Align = alTop; durak1Panel.Height = 0; durak1Panel.Visible = False;
+    durak1Panel.Margins.Left = 6; durak1Panel.Margins.Right = 6;
+    durak1Panel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); durak1Panel.clProSettings.BorderWidth = 0;
+    durak1Panel.SetclProSettings(durak1Panel.clProSettings);
+
+    durak1Dot = formAna.AddNewProPanel(durak1Panel, 'durak1Dot');
+    durak1Dot.Align = alLeft; durak1Dot.Width = 22; durak1Dot.Margins.Top = 19; durak1Dot.Margins.Left = 12; durak1Dot.Margins.Bottom = 19;
+    durak1Dot.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#4CAF50'); durak1Dot.clProSettings.BorderWidth = 0; durak1Dot.clProSettings.IsRound = True; durak1Dot.clProSettings.RoundHeight = 6; durak1Dot.clProSettings.RoundWidth = 6;
+    durak1Dot.SetclProSettings(durak1Dot.clProSettings);
+
+    durak1SilBtn = formAna.AddNewProButton(durak1Panel, 'durak1SilBtn', 'X');
+    durak1SilBtn.Align = alRight; durak1SilBtn.Width = 36; durak1SilBtn.Margins.Top = 10; durak1SilBtn.Margins.Right = 8; durak1SilBtn.Margins.Bottom = 10;
+    durak1SilBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); durak1SilBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444'); durak1SilBtn.clProSettings.FontSize = 14; durak1SilBtn.clProSettings.FontHorzAlign = palCenter; durak1SilBtn.clProSettings.FontVertAlign = palCenter; durak1SilBtn.clProSettings.IsRound = True; durak1SilBtn.clProSettings.RoundHeight = 8; durak1SilBtn.clProSettings.RoundWidth = 8; durak1SilBtn.clProSettings.BorderWidth = 0;
+    durak1SilBtn.SetclProSettings(durak1SilBtn.clProSettings); formAna.AddNewEvent(durak1SilBtn, tbeOnClick, 'durak1SilBtn_OnClick');
+
+    durak1Edit = formAna.AddNewProEdit(durak1Panel, 'durak1Edit', 'Durak 1');
+    durak1Edit.Align = alClient; durak1Edit.Margins.Left = 8; durak1Edit.Margins.Right = 4; durak1Edit.Margins.Top = 4; durak1Edit.Margins.Bottom = 4;
+    durak1Edit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); durak1Edit.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50'); durak1Edit.clProSettings.FontSize = 14; durak1Edit.clProSettings.BorderWidth = 0;
+    durak1Edit.SetclProSettings(durak1Edit.clProSettings); formAna.AddNewEvent(durak1Edit, tbeOnChange, 'durak1Edit_OnChange');
+
+    ayracCizgi2 = formAna.AddNewProPanel(konumKart, 'ayracCizgi2');
+    ayracCizgi2.Align = alTop; ayracCizgi2.Height = 0; ayracCizgi2.Visible = False; ayracCizgi2.Margins.Left = 42; ayracCizgi2.Margins.Right = 14;
+    ayracCizgi2.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); ayracCizgi2.clProSettings.BorderWidth = 0;
+    ayracCizgi2.SetclProSettings(ayracCizgi2.clProSettings);
+
+    // Durak 2
+    durak2Panel = formAna.AddNewProPanel(konumKart, 'durak2Panel');
+    durak2Panel.Align = alTop; durak2Panel.Height = 0; durak2Panel.Visible = False;
+    durak2Panel.Margins.Left = 6; durak2Panel.Margins.Right = 6;
+    durak2Panel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); durak2Panel.clProSettings.BorderWidth = 0;
+    durak2Panel.SetclProSettings(durak2Panel.clProSettings);
+
+    durak2Dot = formAna.AddNewProPanel(durak2Panel, 'durak2Dot');
+    durak2Dot.Align = alLeft; durak2Dot.Width = 22; durak2Dot.Margins.Top = 19; durak2Dot.Margins.Left = 12; durak2Dot.Margins.Bottom = 19;
+    durak2Dot.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#FF9800'); durak2Dot.clProSettings.BorderWidth = 0; durak2Dot.clProSettings.IsRound = True; durak2Dot.clProSettings.RoundHeight = 6; durak2Dot.clProSettings.RoundWidth = 6;
+    durak2Dot.SetclProSettings(durak2Dot.clProSettings);
+
+    durak2SilBtn = formAna.AddNewProButton(durak2Panel, 'durak2SilBtn', 'X');
+    durak2SilBtn.Align = alRight; durak2SilBtn.Width = 36; durak2SilBtn.Margins.Top = 10; durak2SilBtn.Margins.Right = 8; durak2SilBtn.Margins.Bottom = 10;
+    durak2SilBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); durak2SilBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444'); durak2SilBtn.clProSettings.FontSize = 14; durak2SilBtn.clProSettings.FontHorzAlign = palCenter; durak2SilBtn.clProSettings.FontVertAlign = palCenter; durak2SilBtn.clProSettings.IsRound = True; durak2SilBtn.clProSettings.RoundHeight = 8; durak2SilBtn.clProSettings.RoundWidth = 8; durak2SilBtn.clProSettings.BorderWidth = 0;
+    durak2SilBtn.SetclProSettings(durak2SilBtn.clProSettings); formAna.AddNewEvent(durak2SilBtn, tbeOnClick, 'durak2SilBtn_OnClick');
+
+    durak2Edit = formAna.AddNewProEdit(durak2Panel, 'durak2Edit', 'Durak 2');
+    durak2Edit.Align = alClient; durak2Edit.Margins.Left = 8; durak2Edit.Margins.Right = 4; durak2Edit.Margins.Top = 4; durak2Edit.Margins.Bottom = 4;
+    durak2Edit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); durak2Edit.clProSettings.FontColor = clAlphaColor.clHexToColor('#FF9800'); durak2Edit.clProSettings.FontSize = 14; durak2Edit.clProSettings.BorderWidth = 0;
+    durak2Edit.SetclProSettings(durak2Edit.clProSettings); formAna.AddNewEvent(durak2Edit, tbeOnChange, 'durak2Edit_OnChange');
+
+    ayracCizgi3 = formAna.AddNewProPanel(konumKart, 'ayracCizgi3');
+    ayracCizgi3.Align = alTop; ayracCizgi3.Height = 0; ayracCizgi3.Visible = False; ayracCizgi3.Margins.Left = 42; ayracCizgi3.Margins.Right = 14;
+    ayracCizgi3.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); ayracCizgi3.clProSettings.BorderWidth = 0;
+    ayracCizgi3.SetclProSettings(ayracCizgi3.clProSettings);
+
+    // Nereye
+    nereyePanel = formAna.AddNewProPanel(konumKart, 'nereyePanel');
+    nereyePanel.Align = alTop; nereyePanel.Height = 50; nereyePanel.Margins.Top = 4; nereyePanel.Margins.Left = 6; nereyePanel.Margins.Right = 6;
+    nereyePanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); nereyePanel.clProSettings.BorderWidth = 0;
+    nereyePanel.SetclProSettings(nereyePanel.clProSettings);
+
+    nereyeDot = formAna.AddNewProPanel(nereyePanel, 'nereyeDot');
+    nereyeDot.Align = alLeft; nereyeDot.Width = 18; nereyeDot.Margins.Top = 19; nereyeDot.Margins.Left = 14; nereyeDot.Margins.Bottom = 19;
+    nereyeDot.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#ffffff'); nereyeDot.clProSettings.BorderWidth = 0; nereyeDot.clProSettings.IsRound = True; nereyeDot.clProSettings.RoundHeight = 4; nereyeDot.clProSettings.RoundWidth = 4;
+    nereyeDot.SetclProSettings(nereyeDot.clProSettings);
+
+    nereyeEdit = formAna.AddNewProEdit(nereyePanel, 'nereyeEdit', 'Nereye?');
+    nereyeEdit.Align = alClient; nereyeEdit.Margins.Left = 12; nereyeEdit.Margins.Right = 8; nereyeEdit.Margins.Top = 4; nereyeEdit.Margins.Bottom = 4;
+    nereyeEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); nereyeEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); nereyeEdit.clProSettings.FontSize = 14; nereyeEdit.clProSettings.BorderWidth = 0;
+    nereyeEdit.SetclProSettings(nereyeEdit.clProSettings); formAna.AddNewEvent(nereyeEdit, tbeOnChange, 'nereyeEdit_OnChange');
+
+    // Durak ekle butonu
+    durakEkleBtn = formAna.AddNewProButton(formAna, 'durakEkleBtn', '+ Durak Ekle');
+    durakEkleBtn.Align = alTop; durakEkleBtn.Height = 36; durakEkleBtn.Margins.Top = 4; durakEkleBtn.Margins.Left = 14; durakEkleBtn.Margins.Right = 14;
+    durakEkleBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a'); durakEkleBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50'); durakEkleBtn.clProSettings.FontSize = 12; durakEkleBtn.clProSettings.FontHorzAlign = palCenter; durakEkleBtn.clProSettings.FontVertAlign = palCenter; durakEkleBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50'); durakEkleBtn.clProSettings.BorderWidth = 1; durakEkleBtn.clProSettings.IsRound = True; durakEkleBtn.clProSettings.RoundHeight = 8; durakEkleBtn.clProSettings.RoundWidth = 8;
+    durakEkleBtn.SetclProSettings(durakEkleBtn.clProSettings); formAna.AddNewEvent(durakEkleBtn, tbeOnClick, 'durakEkleBtn_OnClick');
+
+    // Favoriler
+    favoriPanel = formAna.AddNewProPanel(formAna, 'favoriPanel');
+    favoriPanel.Align = alTop; favoriPanel.Height = 44; favoriPanel.Margins.Top = 8; favoriPanel.Margins.Left = 14; favoriPanel.Margins.Right = 14;
+    favoriPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a'); favoriPanel.clProSettings.BorderWidth = 0;
+    favoriPanel.SetclProSettings(favoriPanel.clProSettings);
+
+    favBtn1 = formAna.AddNewProButton(favoriPanel, 'favBtn1', 'Ev');
+    favBtn1.Align = alLeft; favBtn1.Width = 110; favBtn1.Margins.Right = 4;
+    favBtn1.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); favBtn1.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc'); favBtn1.clProSettings.FontSize = 13; favBtn1.clProSettings.FontHorzAlign = palCenter; favBtn1.clProSettings.FontVertAlign = palCenter; favBtn1.clProSettings.IsRound = True; favBtn1.clProSettings.RoundHeight = 10; favBtn1.clProSettings.RoundWidth = 10; favBtn1.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a'); favBtn1.clProSettings.BorderWidth = 1;
+    favBtn1.SetclProSettings(favBtn1.clProSettings); formAna.AddNewEvent(favBtn1, tbeOnClick, 'favBtn1_OnClick');
+
+    favBtn2 = formAna.AddNewProButton(favoriPanel, 'favBtn2', 'Is');
+    favBtn2.Align = alLeft; favBtn2.Width = 110; favBtn2.Margins.Right = 4;
+    favBtn2.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); favBtn2.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc'); favBtn2.clProSettings.FontSize = 13; favBtn2.clProSettings.FontHorzAlign = palCenter; favBtn2.clProSettings.FontVertAlign = palCenter; favBtn2.clProSettings.IsRound = True; favBtn2.clProSettings.RoundHeight = 10; favBtn2.clProSettings.RoundWidth = 10; favBtn2.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a'); favBtn2.clProSettings.BorderWidth = 1;
+    favBtn2.SetclProSettings(favBtn2.clProSettings); formAna.AddNewEvent(favBtn2, tbeOnClick, 'favBtn2_OnClick');
+
+    favBtn3 = formAna.AddNewProButton(favoriPanel, 'favBtn3', 'Diger');
+    favBtn3.Align = alLeft; favBtn3.Width = 110;
+    favBtn3.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); favBtn3.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc'); favBtn3.clProSettings.FontSize = 13; favBtn3.clProSettings.FontHorzAlign = palCenter; favBtn3.clProSettings.FontVertAlign = palCenter; favBtn3.clProSettings.IsRound = True; favBtn3.clProSettings.RoundHeight = 10; favBtn3.clProSettings.RoundWidth = 10; favBtn3.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a'); favBtn3.clProSettings.BorderWidth = 1;
+    favBtn3.SetclProSettings(favBtn3.clProSettings); formAna.AddNewEvent(favBtn3, tbeOnClick, 'favBtn3_OnClick');
+
+    // Odeme
+    odemePanel = formAna.AddNewProPanel(formAna, 'odemePanel');
+    odemePanel.Align = alTop; odemePanel.Height = 52; odemePanel.Margins.Top = 8; odemePanel.Margins.Left = 14; odemePanel.Margins.Right = 14;
+    odemePanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); odemePanel.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); odemePanel.clProSettings.BorderWidth = 1; odemePanel.clProSettings.IsRound = True; odemePanel.clProSettings.RoundHeight = 14; odemePanel.clProSettings.RoundWidth = 14;
+    odemePanel.SetclProSettings(odemePanel.clProSettings);
+
+    odemeBaslikLbl = formAna.AddNewProLabel(odemePanel, 'odemeBaslikLbl', 'Odeme:');
+    odemeBaslikLbl.Align = alLeft; odemeBaslikLbl.Width = 70; odemeBaslikLbl.Margins.Left = 14;
+    odemeBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); odemeBaslikLbl.clProSettings.FontSize = 12; odemeBaslikLbl.clProSettings.FontVertAlign = palCenter;
+    odemeBaslikLbl.SetclProSettings(odemeBaslikLbl.clProSettings);
+
+    odemeNakitBtn = formAna.AddNewProButton(odemePanel, 'odemeNakitBtn', 'Nakit');
+    odemeNakitBtn.Align = alLeft; odemeNakitBtn.Width = 120; odemeNakitBtn.Margins.Top = 8; odemeNakitBtn.Margins.Left = 4; odemeNakitBtn.Margins.Right = 4; odemeNakitBtn.Margins.Bottom = 8;
+    odemeNakitBtn.clProSettings.FontSize = 12; odemeNakitBtn.clProSettings.FontHorzAlign = palCenter; odemeNakitBtn.clProSettings.FontVertAlign = palCenter; odemeNakitBtn.clProSettings.IsRound = True; odemeNakitBtn.clProSettings.RoundHeight = 8; odemeNakitBtn.clProSettings.RoundWidth = 8;
+    odemeNakitBtn.SetclProSettings(odemeNakitBtn.clProSettings); formAna.AddNewEvent(odemeNakitBtn, tbeOnClick, 'odemeNakitBtn_OnClick');
+
+    odemeKartBtn = formAna.AddNewProButton(odemePanel, 'odemeKartBtn', 'Kredi Karti');
+    odemeKartBtn.Align = alLeft; odemeKartBtn.Width = 120; odemeKartBtn.Margins.Top = 8; odemeKartBtn.Margins.Left = 4; odemeKartBtn.Margins.Right = 4; odemeKartBtn.Margins.Bottom = 8;
+    odemeKartBtn.clProSettings.FontSize = 12; odemeKartBtn.clProSettings.FontHorzAlign = palCenter; odemeKartBtn.clProSettings.FontVertAlign = palCenter; odemeKartBtn.clProSettings.IsRound = True; odemeKartBtn.clProSettings.RoundHeight = 8; odemeKartBtn.clProSettings.RoundWidth = 8;
+    odemeKartBtn.SetclProSettings(odemeKartBtn.clProSettings); formAna.AddNewEvent(odemeKartBtn, tbeOnClick, 'odemeKartBtn_OnClick');
+
+    // Promosyon
+    promoPanel = formAna.AddNewProPanel(formAna, 'promoPanel');
+    promoPanel.Align = alTop; promoPanel.Height = 52; promoPanel.Margins.Top = 6; promoPanel.Margins.Left = 14; promoPanel.Margins.Right = 14;
+    promoPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111'); promoPanel.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); promoPanel.clProSettings.BorderWidth = 1; promoPanel.clProSettings.IsRound = True; promoPanel.clProSettings.RoundHeight = 14; promoPanel.clProSettings.RoundWidth = 14;
+    promoPanel.SetclProSettings(promoPanel.clProSettings);
+
+    promoEdit = formAna.AddNewProEdit(promoPanel, 'promoEdit', 'Promosyon kodu');
+    promoEdit.Align = alLeft; promoEdit.Width = 180; promoEdit.Margins.Top = 6; promoEdit.Margins.Left = 14; promoEdit.Margins.Bottom = 6;
+    promoEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); promoEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); promoEdit.clProSettings.FontSize = 12; promoEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a'); promoEdit.clProSettings.BorderWidth = 1; promoEdit.clProSettings.IsRound = True; promoEdit.clProSettings.RoundHeight = 8; promoEdit.clProSettings.RoundWidth = 8;
+    promoEdit.SetclProSettings(promoEdit.clProSettings);
+
+    promoUygulaBtn = formAna.AddNewProButton(promoPanel, 'promoUygulaBtn', 'Uygula');
+    promoUygulaBtn.Align = alLeft; promoUygulaBtn.Width = 80; promoUygulaBtn.Margins.Top = 8; promoUygulaBtn.Margins.Left = 6; promoUygulaBtn.Margins.Right = 6; promoUygulaBtn.Margins.Bottom = 8;
+    promoUygulaBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); promoUygulaBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111'); promoUygulaBtn.clProSettings.FontSize = 12; promoUygulaBtn.clProSettings.FontHorzAlign = palCenter; promoUygulaBtn.clProSettings.FontVertAlign = palCenter; promoUygulaBtn.clProSettings.TextSettings.Font.Style = [fsBold]; promoUygulaBtn.clProSettings.IsRound = True; promoUygulaBtn.clProSettings.RoundHeight = 8; promoUygulaBtn.clProSettings.RoundWidth = 8;
+    promoUygulaBtn.SetclProSettings(promoUygulaBtn.clProSettings); formAna.AddNewEvent(promoUygulaBtn, tbeOnClick, 'promoUygulaBtn_OnClick');
+
+    promoSonucLbl = formAna.AddNewProLabel(promoPanel, 'promoSonucLbl', '');
+    promoSonucLbl.Align = alClient; promoSonucLbl.Margins.Left = 4; promoSonucLbl.Margins.Right = 8;
+    promoSonucLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888'); promoSonucLbl.clProSettings.FontSize = 10; promoSonucLbl.clProSettings.FontVertAlign = palCenter;
+    promoSonucLbl.SetclProSettings(promoSonucLbl.clProSettings);
+
+    // Bilgi satir
+    bilgiSatir = formAna.AddNewProPanel(formAna, 'bilgiSatir');
+    bilgiSatir.Align = alTop; bilgiSatir.Height = 82; bilgiSatir.Margins.Top = 8; bilgiSatir.Margins.Left = 14; bilgiSatir.Margins.Right = 14;
+    bilgiSatir.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a'); bilgiSatir.clProSettings.BorderWidth = 0;
+    bilgiSatir.SetclProSettings(bilgiSatir.clProSettings);
+
+    sureKart = formAna.AddNewProPanel(bilgiSatir, 'sureKart');
+    sureKart.Align = alLeft; sureKart.Width = 165; sureKart.Margins.Right = 6;
+    sureKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); sureKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); sureKart.clProSettings.BorderWidth = 1; sureKart.clProSettings.IsRound = True; sureKart.clProSettings.RoundHeight = 14; sureKart.clProSettings.RoundWidth = 14;
+    sureKart.SetclProSettings(sureKart.clProSettings);
+
+    sureBaslikLbl = formAna.AddNewProLabel(sureKart, 'sureBaslikLbl', 'Tahmini sure');
+    sureBaslikLbl.Align = alTop; sureBaslikLbl.Height = 20; sureBaslikLbl.Margins.Top = 12; sureBaslikLbl.Margins.Left = 14;
+    sureBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); sureBaslikLbl.clProSettings.FontSize = 11;
+    sureBaslikLbl.SetclProSettings(sureBaslikLbl.clProSettings);
+
+    sureDegerLbl = formAna.AddNewProLabel(sureKart, 'sureDegerLbl', '- dk');
+    sureDegerLbl.Align = alTop; sureDegerLbl.Height = 30; sureDegerLbl.Margins.Left = 14;
+    sureDegerLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); sureDegerLbl.clProSettings.FontSize = 22; sureDegerLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    sureDegerLbl.SetclProSettings(sureDegerLbl.clProSettings);
+
+    ucretKart = formAna.AddNewProPanel(bilgiSatir, 'ucretKart');
+    ucretKart.Align = alClient; ucretKart.Margins.Left = 6;
+    ucretKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); ucretKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); ucretKart.clProSettings.BorderWidth = 1; ucretKart.clProSettings.IsRound = True; ucretKart.clProSettings.RoundHeight = 14; ucretKart.clProSettings.RoundWidth = 14;
+    ucretKart.SetclProSettings(ucretKart.clProSettings);
+
+    ucretBaslikLbl = formAna.AddNewProLabel(ucretKart, 'ucretBaslikLbl', 'Tahmini ucret');
+    ucretBaslikLbl.Align = alTop; ucretBaslikLbl.Height = 20; ucretBaslikLbl.Margins.Top = 12; ucretBaslikLbl.Margins.Left = 14;
+    ucretBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); ucretBaslikLbl.clProSettings.FontSize = 11;
+    ucretBaslikLbl.SetclProSettings(ucretBaslikLbl.clProSettings);
+
+    ucretDegerLbl = formAna.AddNewProLabel(ucretKart, 'ucretDegerLbl', '- TL');
+    ucretDegerLbl.Align = alTop; ucretDegerLbl.Height = 30; ucretDegerLbl.Margins.Left = 14;
+    ucretDegerLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); ucretDegerLbl.clProSettings.FontSize = 22; ucretDegerLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    ucretDegerLbl.SetclProSettings(ucretDegerLbl.clProSettings);
+
+    // Surucu karti
+    surucuKart = formAna.AddNewProPanel(formAna, 'surucuKart');
+    surucuKart.Align = alTop; surucuKart.Height = 80; surucuKart.Margins.Top = 8; surucuKart.Margins.Left = 14; surucuKart.Margins.Right = 14;
+    surucuKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); surucuKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222'); surucuKart.clProSettings.BorderWidth = 1; surucuKart.clProSettings.IsRound = True; surucuKart.clProSettings.RoundHeight = 14; surucuKart.clProSettings.RoundWidth = 14;
+    surucuKart.SetclProSettings(surucuKart.clProSettings);
+
+    surucuAvatar = formAna.AddNewProPanel(surucuKart, 'surucuAvatar');
+    surucuAvatar.Align = alLeft; surucuAvatar.Width = 50; surucuAvatar.Margins.Top = 14; surucuAvatar.Margins.Left = 14; surucuAvatar.Margins.Bottom = 14;
+    surucuAvatar.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); surucuAvatar.clProSettings.BorderWidth = 0; surucuAvatar.clProSettings.IsRound = True; surucuAvatar.clProSettings.RoundHeight = 25; surucuAvatar.clProSettings.RoundWidth = 25;
+    surucuAvatar.SetclProSettings(surucuAvatar.clProSettings);
+
+    surucuAvatarLbl = formAna.AddNewProLabel(surucuAvatar, 'surucuAvatarLbl', 'S');
+    surucuAvatarLbl.Align = alClient;
+    surucuAvatarLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111'); surucuAvatarLbl.clProSettings.FontSize = 20; surucuAvatarLbl.clProSettings.FontHorzAlign = palCenter; surucuAvatarLbl.clProSettings.FontVertAlign = palCenter; surucuAvatarLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    surucuAvatarLbl.SetclProSettings(surucuAvatarLbl.clProSettings);
+
+    surucuPlakaLbl = formAna.AddNewProLabel(surucuKart, 'surucuPlakaLbl', '-');
+    surucuPlakaLbl.Align = alRight; surucuPlakaLbl.Width = 100; surucuPlakaLbl.Margins.Right = 14;
+    surucuPlakaLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d'); surucuPlakaLbl.clProSettings.FontSize = 12; surucuPlakaLbl.clProSettings.FontHorzAlign = palTrailing; surucuPlakaLbl.clProSettings.FontVertAlign = palCenter;
+    surucuPlakaLbl.SetclProSettings(surucuPlakaLbl.clProSettings);
+
+    surucuBilgiPanel = formAna.AddNewProPanel(surucuKart, 'surucuBilgiPanel');
+    surucuBilgiPanel.Align = alClient; surucuBilgiPanel.Margins.Left = 10;
+    surucuBilgiPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); surucuBilgiPanel.clProSettings.BorderWidth = 0;
+    surucuBilgiPanel.SetclProSettings(surucuBilgiPanel.clProSettings);
+
+    surucuAdLbl = formAna.AddNewProLabel(surucuBilgiPanel, 'surucuAdLbl', '-');
+    surucuAdLbl.Align = alTop; surucuAdLbl.Height = 24; surucuAdLbl.Margins.Top = 14;
+    surucuAdLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); surucuAdLbl.clProSettings.FontSize = 15; surucuAdLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    surucuAdLbl.SetclProSettings(surucuAdLbl.clProSettings);
+
+    surucuDetayLbl = formAna.AddNewProLabel(surucuBilgiPanel, 'surucuDetayLbl', '-');
+    surucuDetayLbl.Align = alTop; surucuDetayLbl.Height = 18;
+    surucuDetayLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); surucuDetayLbl.clProSettings.FontSize = 11;
+    surucuDetayLbl.SetclProSettings(surucuDetayLbl.clProSettings);
+
+    // Yolculuk paneli
+    yolculukPanel = formAna.AddNewProPanel(formAna, 'yolculukPanel');
+    yolculukPanel.Align = alClient; yolculukPanel.Visible = False;
+    yolculukPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a'); yolculukPanel.clProSettings.BorderWidth = 0;
+    yolculukPanel.SetclProSettings(yolculukPanel.clProSettings);
+
+    yolculukDurumLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukDurumLbl', '');
+    yolculukDurumLbl.Align = alTop; yolculukDurumLbl.Height = 36; yolculukDurumLbl.Margins.Top = 20;
+    yolculukDurumLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); yolculukDurumLbl.clProSettings.FontSize = 22; yolculukDurumLbl.clProSettings.FontHorzAlign = palCenter; yolculukDurumLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    yolculukDurumLbl.SetclProSettings(yolculukDurumLbl.clProSettings);
+
+    yolculukDurumAciklamaLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukDurumAciklamaLbl', '');
+    yolculukDurumAciklamaLbl.Align = alTop; yolculukDurumAciklamaLbl.Height = 22; yolculukDurumAciklamaLbl.Margins.Top = 4;
+    yolculukDurumAciklamaLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888'); yolculukDurumAciklamaLbl.clProSettings.FontSize = 13; yolculukDurumAciklamaLbl.clProSettings.FontHorzAlign = palCenter;
+    yolculukDurumAciklamaLbl.SetclProSettings(yolculukDurumAciklamaLbl.clProSettings);
+
+    yolculukIlerlemePanel = formAna.AddNewProPanel(yolculukPanel, 'yolculukIlerlemePanel');
+    yolculukIlerlemePanel.Align = alTop; yolculukIlerlemePanel.Height = 12; yolculukIlerlemePanel.Margins.Top = 16; yolculukIlerlemePanel.Margins.Left = 28; yolculukIlerlemePanel.Margins.Right = 28;
+    yolculukIlerlemePanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); yolculukIlerlemePanel.clProSettings.IsRound = True; yolculukIlerlemePanel.clProSettings.RoundHeight = 6; yolculukIlerlemePanel.clProSettings.RoundWidth = 6; yolculukIlerlemePanel.clProSettings.BorderWidth = 0;
+    yolculukIlerlemePanel.SetclProSettings(yolculukIlerlemePanel.clProSettings);
+
+    yolculukIlerlemeBar = formAna.AddNewProPanel(yolculukIlerlemePanel, 'yolculukIlerlemeBar');
+    yolculukIlerlemeBar.Align = alLeft; yolculukIlerlemeBar.Width = 0;
+    yolculukIlerlemeBar.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); yolculukIlerlemeBar.clProSettings.IsRound = True; yolculukIlerlemeBar.clProSettings.RoundHeight = 6; yolculukIlerlemeBar.clProSettings.RoundWidth = 6; yolculukIlerlemeBar.clProSettings.BorderWidth = 0;
+    yolculukIlerlemeBar.SetclProSettings(yolculukIlerlemeBar.clProSettings);
+
+    yolculukSurucuLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukSurucuLbl', '');
+    yolculukSurucuLbl.Align = alTop; yolculukSurucuLbl.Height = 24; yolculukSurucuLbl.Margins.Top = 20; yolculukSurucuLbl.Margins.Left = 28;
+    yolculukSurucuLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); yolculukSurucuLbl.clProSettings.FontSize = 15; yolculukSurucuLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    yolculukSurucuLbl.SetclProSettings(yolculukSurucuLbl.clProSettings);
+
+    yolculukPlakaLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukPlakaLbl', '');
+    yolculukPlakaLbl.Align = alTop; yolculukPlakaLbl.Height = 20; yolculukPlakaLbl.Margins.Top = 4; yolculukPlakaLbl.Margins.Left = 28;
+    yolculukPlakaLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888'); yolculukPlakaLbl.clProSettings.FontSize = 12;
+    yolculukPlakaLbl.SetclProSettings(yolculukPlakaLbl.clProSettings);
+
+    yolculukGuzergahLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukGuzergahLbl', '');
+    yolculukGuzergahLbl.Align = alTop; yolculukGuzergahLbl.Height = 20; yolculukGuzergahLbl.Margins.Top = 4; yolculukGuzergahLbl.Margins.Left = 28; yolculukGuzergahLbl.Margins.Right = 28;
+    yolculukGuzergahLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50'); yolculukGuzergahLbl.clProSettings.FontSize = 11;
+    yolculukGuzergahLbl.SetclProSettings(yolculukGuzergahLbl.clProSettings);
+
+    yolculukSureLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukSureLbl', '');
+    yolculukSureLbl.Align = alTop; yolculukSureLbl.Height = 20; yolculukSureLbl.Margins.Top = 4; yolculukSureLbl.Margins.Left = 28;
+    yolculukSureLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc'); yolculukSureLbl.clProSettings.FontSize = 13;
+    yolculukSureLbl.SetclProSettings(yolculukSureLbl.clProSettings);
+
+    yolculukUcretLbl = formAna.AddNewProLabel(yolculukPanel, 'yolculukUcretLbl', '');
+    yolculukUcretLbl.Align = alTop; yolculukUcretLbl.Height = 24; yolculukUcretLbl.Margins.Top = 4; yolculukUcretLbl.Margins.Left = 28;
+    yolculukUcretLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); yolculukUcretLbl.clProSettings.FontSize = 16; yolculukUcretLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    yolculukUcretLbl.SetclProSettings(yolculukUcretLbl.clProSettings);
+
+    sosBtn = formAna.AddNewProButton(yolculukPanel, 'sosBtn', 'SOS ACIL YARDIM');
+    sosBtn.Align = alTop; sosBtn.Height = 50; sosBtn.Margins.Top = 16; sosBtn.Margins.Left = 28; sosBtn.Margins.Right = 28; sosBtn.Visible = False;
+    sosBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#ef4444'); sosBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); sosBtn.clProSettings.FontSize = 14; sosBtn.clProSettings.FontHorzAlign = palCenter; sosBtn.clProSettings.FontVertAlign = palCenter; sosBtn.clProSettings.TextSettings.Font.Style = [fsBold]; sosBtn.clProSettings.IsRound = True; sosBtn.clProSettings.RoundHeight = 12; sosBtn.clProSettings.RoundWidth = 12; sosBtn.clProSettings.BorderWidth = 0;
+    sosBtn.SetclProSettings(sosBtn.clProSettings); formAna.AddNewEvent(sosBtn, tbeOnClick, 'sosBtn_OnClick');
+
+    paylasBtn = formAna.AddNewProButton(yolculukPanel, 'paylasBtn', 'Yolculugu Paylas');
+    paylasBtn.Align = alTop; paylasBtn.Height = 46; paylasBtn.Margins.Top = 8; paylasBtn.Margins.Left = 28; paylasBtn.Margins.Right = 28; paylasBtn.Visible = False;
+    paylasBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); paylasBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50'); paylasBtn.clProSettings.FontSize = 13; paylasBtn.clProSettings.FontHorzAlign = palCenter; paylasBtn.clProSettings.FontVertAlign = palCenter; paylasBtn.clProSettings.IsRound = True; paylasBtn.clProSettings.RoundHeight = 12; paylasBtn.clProSettings.RoundWidth = 12; paylasBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50'); paylasBtn.clProSettings.BorderWidth = 1;
+    paylasBtn.SetclProSettings(paylasBtn.clProSettings); formAna.AddNewEvent(paylasBtn, tbeOnClick, 'paylasBtn_OnClick');
+
+    iptalBtn = formAna.AddNewProButton(yolculukPanel, 'iptalBtn', 'Iptal Et');
+    iptalBtn.Align = alTop; iptalBtn.Height = 46; iptalBtn.Margins.Top = 8; iptalBtn.Margins.Left = 28; iptalBtn.Margins.Right = 28; iptalBtn.Visible = False;
+    iptalBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); iptalBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444'); iptalBtn.clProSettings.FontSize = 13; iptalBtn.clProSettings.FontHorzAlign = palCenter; iptalBtn.clProSettings.FontVertAlign = palCenter; iptalBtn.clProSettings.IsRound = True; iptalBtn.clProSettings.RoundHeight = 12; iptalBtn.clProSettings.RoundWidth = 12; iptalBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#ef4444'); iptalBtn.clProSettings.BorderWidth = 1;
+    iptalBtn.SetclProSettings(iptalBtn.clProSettings); formAna.AddNewEvent(iptalBtn, tbeOnClick, 'iptalBtn_OnClick');
+
+    durumIleriBtn = formAna.AddNewProButton(yolculukPanel, 'durumIleriBtn', 'Simule');
+    durumIleriBtn.Align = alTop; durumIleriBtn.Height = 50; durumIleriBtn.Margins.Top = 16; durumIleriBtn.Margins.Left = 28; durumIleriBtn.Margins.Right = 28; durumIleriBtn.Visible = False;
+    durumIleriBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); durumIleriBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111'); durumIleriBtn.clProSettings.FontSize = 14; durumIleriBtn.clProSettings.FontHorzAlign = palCenter; durumIleriBtn.clProSettings.FontVertAlign = palCenter; durumIleriBtn.clProSettings.TextSettings.Font.Style = [fsBold]; durumIleriBtn.clProSettings.IsRound = True; durumIleriBtn.clProSettings.RoundHeight = 12; durumIleriBtn.clProSettings.RoundWidth = 12; durumIleriBtn.clProSettings.BorderWidth = 0;
+    durumIleriBtn.SetclProSettings(durumIleriBtn.clProSettings); formAna.AddNewEvent(durumIleriBtn, tbeOnClick, 'durumIleriBtn_OnClick');
+
+    // Onay overlay
+    onayOverlay = formAna.AddNewProPanel(formAna, 'onayOverlay');
+    onayOverlay.Align = alClient; onayOverlay.Visible = False;
+    onayOverlay.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#000000'); onayOverlay.clProSettings.BorderWidth = 0;
+    onayOverlay.SetclProSettings(onayOverlay.clProSettings);
+
+    onayKart = formAna.AddNewProPanel(onayOverlay, 'onayKart');
+    onayKart.Align = alCenter; onayKart.Width = 320; onayKart.Height = 220;
+    onayKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a'); onayKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#F5C400'); onayKart.clProSettings.BorderWidth = 2; onayKart.clProSettings.IsRound = True; onayKart.clProSettings.RoundHeight = 18; onayKart.clProSettings.RoundWidth = 18;
+    onayKart.SetclProSettings(onayKart.clProSettings);
+
+    onayBaslikLbl = formAna.AddNewProLabel(onayKart, 'onayBaslikLbl', 'Onay');
+    onayBaslikLbl.Align = alTop; onayBaslikLbl.Height = 32; onayBaslikLbl.Margins.Top = 18; onayBaslikLbl.Margins.Left = 16; onayBaslikLbl.Margins.Right = 16;
+    onayBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400'); onayBaslikLbl.clProSettings.FontSize = 17; onayBaslikLbl.clProSettings.FontHorzAlign = palCenter; onayBaslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    onayBaslikLbl.SetclProSettings(onayBaslikLbl.clProSettings);
+
+    onayMesajLbl = formAna.AddNewProLabel(onayKart, 'onayMesajLbl', '');
+    onayMesajLbl.Align = alTop; onayMesajLbl.Height = 70; onayMesajLbl.Margins.Top = 6; onayMesajLbl.Margins.Left = 18; onayMesajLbl.Margins.Right = 18;
+    onayMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc'); onayMesajLbl.clProSettings.FontSize = 13; onayMesajLbl.clProSettings.FontHorzAlign = palCenter; onayMesajLbl.clProSettings.TextSettings.WordWrap = True;
+    onayMesajLbl.SetclProSettings(onayMesajLbl.clProSettings);
+
+    onayHayirBtn = formAna.AddNewProButton(onayKart, 'onayHayirBtn', 'Hayir');
+    onayHayirBtn.Align = alLeft; onayHayirBtn.Width = 145; onayHayirBtn.Margins.Top = 4; onayHayirBtn.Margins.Left = 14; onayHayirBtn.Margins.Right = 4; onayHayirBtn.Margins.Bottom = 18;
+    onayHayirBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#2a2a2a'); onayHayirBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff'); onayHayirBtn.clProSettings.FontSize = 14; onayHayirBtn.clProSettings.FontHorzAlign = palCenter; onayHayirBtn.clProSettings.FontVertAlign = palCenter; onayHayirBtn.clProSettings.TextSettings.Font.Style = [fsBold]; onayHayirBtn.clProSettings.IsRound = True; onayHayirBtn.clProSettings.RoundHeight = 12; onayHayirBtn.clProSettings.RoundWidth = 12; onayHayirBtn.clProSettings.BorderWidth = 0;
+    onayHayirBtn.SetclProSettings(onayHayirBtn.clProSettings); formAna.AddNewEvent(onayHayirBtn, tbeOnClick, 'onayHayirBtn_OnClick');
+
+    onayEvetBtn = formAna.AddNewProButton(onayKart, 'onayEvetBtn', 'Evet');
+    onayEvetBtn.Align = alClient; onayEvetBtn.Margins.Top = 4; onayEvetBtn.Margins.Left = 4; onayEvetBtn.Margins.Right = 14; onayEvetBtn.Margins.Bottom = 18;
+    onayEvetBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400'); onayEvetBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111'); onayEvetBtn.clProSettings.FontSize = 14; onayEvetBtn.clProSettings.FontHorzAlign = palCenter; onayEvetBtn.clProSettings.FontVertAlign = palCenter; onayEvetBtn.clProSettings.TextSettings.Font.Style = [fsBold]; onayEvetBtn.clProSettings.IsRound = True; onayEvetBtn.clProSettings.RoundHeight = 12; onayEvetBtn.clProSettings.RoundWidth = 12; onayEvetBtn.clProSettings.BorderWidth = 0;
+    onayEvetBtn.SetclProSettings(onayEvetBtn.clProSettings); formAna.AddNewEvent(onayEvetBtn, tbeOnClick, 'onayEvetBtn_OnClick');
+
+    favorileriYukle;
+    tipGuncelle;
+    odemeGuncelle;
+    durakGuncelle;
+
+    formAna.Run;
+  }
+}

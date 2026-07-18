@@ -1,0 +1,493 @@
+var
+  formKayit: TclForm;
+  anaPanel: TclProPanel;
+  solPanel: TclProPanel;
+  sagPanel: TclProPanel;
+
+  logoLbl: TclProLabel;
+  sloganLbl: TclProLabel;
+  bilgiLbl1: TclProLabel;
+  bilgiLbl2: TclProLabel;
+  bilgiLbl3: TclProLabel;
+
+  kayitKart: TclProPanel;
+  kayitScroll: TclVertScrollBox;
+  kayitBaslikLbl: TclProLabel;
+  kayitAciklamaLbl: TclProLabel;
+  adEdit: TclProEdit;
+  soyadEdit: TclProEdit;
+  telefonEdit: TclProEdit;
+  emailEdit: TclProEdit;
+  sifreEdit: TclProEdit;
+  sifreTekrarEdit: TclProEdit;
+  kaydetBtn: TclProButton;
+  geriBtn: TclProButton;
+  hataMesajLbl: TclProLabel;
+
+  dbyolu: String;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void kaydetBtn_OnClick;
+var
+  yeniKullaniciID: Integer;
+{
+  hataMesajLbl.Text = '';
+
+  if (adEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'Adinizi girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (soyadEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'Soyadinizi girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (telefonEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'Telefon numaranizi girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (emailEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'E-posta adresinizi girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (sifreEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'Sifrenizi girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (sifreTekrarEdit.Text == '')
+  {
+    hataMesajLbl.Text = 'Sifrenizi tekrar girin';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (sifreEdit.Text <> sifreTekrarEdit.Text)
+  {
+    hataMesajLbl.Text = 'Sifreler eslesmiyor!';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  if (Length(sifreEdit.Text) < 4)
+  {
+    hataMesajLbl.Text = 'Sifre en az 4 karakter olmali';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  dbBaglan;
+
+  // Email kontrolu
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT COUNT(*) as sayi FROM TblKullanicilar WHERE kullanici_email = ' + QuotedStr(emailEdit.Text);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger > 0)
+  {
+    hataMesajLbl.Text = 'Bu e-posta zaten kayitli!';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  // Telefon kontrolu
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT COUNT(*) as sayi FROM TblKullanicilar WHERE kullanici_telefon = ' + QuotedStr(telefonEdit.Text);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger > 0)
+  {
+    hataMesajLbl.Text = 'Bu telefon zaten kayitli!';
+    hataMesajLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    hataMesajLbl.SetclProSettings(hataMesajLbl.clProSettings);
+    Exit;
+  }
+
+  // Kullanici ekle
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT INTO TblKullanicilar (kullanici_ad, kullanici_soyad, kullanici_telefon, kullanici_email, kullanici_sifre) VALUES (' +
+    QuotedStr(adEdit.Text) + ', ' +
+    QuotedStr(soyadEdit.Text) + ', ' +
+    QuotedStr(telefonEdit.Text) + ', ' +
+    QuotedStr(emailEdit.Text) + ', ' +
+    QuotedStr(sifreEdit.Text) + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  // Yeni ID al
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'SELECT last_insert_rowid() as yeniID';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  yeniKullaniciID = clomosy.DBSQLiteQuery.FieldByName('yeniID').AsInteger;
+
+  // Aktif kullanici ayarla
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblAktifKullanici SET KullaniciID = ' + IntToStr(yeniKullaniciID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  // Varsayilan ayarlar
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT OR IGNORE INTO TblAyarlar (KullaniciID, bildirimler, karanlik_tema, dil, para_birimi) VALUES (' +
+    IntToStr(yeniKullaniciID) + ', 1, 1, ''TR'', ''TL'')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  ShowMessage('Hesabiniz olusturuldu! Hos geldiniz.');
+
+  clomosy.RunUnit('uAnaEkran');
+  formKayit.Close;
+}
+
+void geriBtn_OnClick;
+{
+  clomosy.RunUnit('uGiris');
+  formKayit.Close;
+}
+
+{
+  formKayit = TclForm.Create(Self);
+  formKayit.SetFormColor('#0a0a0a', '', clGNone);
+  formKayit.clSetWindowState(fwsMaximized);
+  formKayit.LytTopBar.Visible = False;
+
+  anaPanel = formKayit.AddNewProPanel(formKayit, 'anaPanel');
+  with anaPanel do
+  {
+    Align = alClient;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    clProSettings.BorderWidth = 0;
+    SetclProSettings(clProSettings);
+  }
+
+  // SOL PANEL
+  solPanel = formKayit.AddNewProPanel(anaPanel, 'solPanel');
+  with solPanel do
+  {
+    Align = alLeft;
+    Width = 480;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    clProSettings.BorderWidth = 0;
+    SetclProSettings(clProSettings);
+  }
+
+  logoLbl = formKayit.AddNewProLabel(solPanel, 'logoLbl', 'TAKSI');
+  with logoLbl do
+  {
+    Align = alNone;
+    Position.X = 60; Position.Y = 120;
+    Width = 380; Height = 80;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    clProSettings.FontSize = 56;
+    clProSettings.FontVertAlign = palCenter;
+    clProSettings.TextSettings.Font.Style = [fsBold];
+    SetclProSettings(clProSettings);
+  }
+
+  sloganLbl = formKayit.AddNewProLabel(solPanel, 'sloganLbl', 'Yeni hesabinizla');
+  with sloganLbl do
+  {
+    Align = alNone;
+    Position.X = 60; Position.Y = 205;
+    Width = 380; Height = 30;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 22;
+    clProSettings.TextSettings.Font.Style = [fsBold];
+    SetclProSettings(clProSettings);
+  }
+
+  bilgiLbl1 = formKayit.AddNewProLabel(solPanel, 'bilgiLbl1', 'yolculuklara baslayin.');
+  with bilgiLbl1 do
+  {
+    Align = alNone;
+    Position.X = 60; Position.Y = 240;
+    Width = 380; Height = 28;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    clProSettings.FontSize = 16;
+    SetclProSettings(clProSettings);
+  }
+
+  bilgiLbl2 = formKayit.AddNewProLabel(solPanel, 'bilgiLbl2', '> Konya genelinde hizmet');
+  with bilgiLbl2 do
+  {
+    Align = alNone;
+    Position.X = 60; Position.Y = 320;
+    Width = 380; Height = 28;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    clProSettings.FontSize = 14;
+    SetclProSettings(clProSettings);
+  }
+
+  bilgiLbl3 = formKayit.AddNewProLabel(solPanel, 'bilgiLbl3', '> Aninda taksi, gercek fiyat');
+  with bilgiLbl3 do
+  {
+    Align = alNone;
+    Position.X = 60; Position.Y = 355;
+    Width = 380; Height = 28;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    clProSettings.FontSize = 14;
+    SetclProSettings(clProSettings);
+  }
+
+  // SAG PANEL
+  sagPanel = formKayit.AddNewProPanel(anaPanel, 'sagPanel');
+  with sagPanel do
+  {
+    Align = alClient;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    clProSettings.BorderWidth = 0;
+    SetclProSettings(clProSettings);
+  }
+
+  // KAYIT KARTI
+  kayitKart = formKayit.AddNewProPanel(sagPanel, 'kayitKart');
+  with kayitKart do
+  {
+    Align = alNone;
+    Position.X = 40; Position.Y = 40;
+    Width = 460; Height = 660;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111');
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 20;
+    clProSettings.RoundWidth = 20;
+    SetclProSettings(clProSettings);
+  }
+
+  kayitScroll = formKayit.AddNewVertScrollBox(kayitKart, 'kayitScroll');
+  with kayitScroll do
+  {
+    Align = alClient;
+    Margins.Left = 5;
+    Margins.Right = 5;
+    Margins.Top = 5;
+    Margins.Bottom = 5;
+  }
+
+  geriBtn = formKayit.AddNewProButton(kayitScroll, 'geriBtn', '< Geri');
+  with geriBtn do
+  {
+    Align = alTop;
+    Height = 40;
+    Margins.Top = 10;
+    Margins.Left = 25;
+    Margins.Right = 300;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#111111');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    clProSettings.FontSize = 14;
+    clProSettings.FontHorzAlign = palLeading;
+    clProSettings.FontVertAlign = palCenter;
+    clProSettings.BorderWidth = 0;
+    SetclProSettings(clProSettings);
+  }
+  formKayit.AddNewEvent(geriBtn, tbeOnClick, 'geriBtn_OnClick');
+
+  kayitBaslikLbl = formKayit.AddNewProLabel(kayitScroll, 'kayitBaslikLbl', 'Hesap Olustur');
+  with kayitBaslikLbl do
+  {
+    Align = alTop;
+    Height = 36;
+    Margins.Top = 8;
+    Margins.Left = 30;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 24;
+    clProSettings.TextSettings.Font.Style = [fsBold];
+    SetclProSettings(clProSettings);
+  }
+
+  kayitAciklamaLbl = formKayit.AddNewProLabel(kayitScroll, 'kayitAciklamaLbl', 'Bilgilerinizi girerek kayit olun');
+  with kayitAciklamaLbl do
+  {
+    Align = alTop;
+    Height = 22;
+    Margins.Top = 4;
+    Margins.Left = 30;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d');
+    clProSettings.FontSize = 13;
+    SetclProSettings(clProSettings);
+  }
+
+  adEdit = formKayit.AddNewProEdit(kayitScroll, 'adEdit', 'Adiniz');
+  with adEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 24;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  soyadEdit = formKayit.AddNewProEdit(kayitScroll, 'soyadEdit', 'Soyadiniz');
+  with soyadEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 10;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  telefonEdit = formKayit.AddNewProEdit(kayitScroll, 'telefonEdit', 'Telefon numaraniz');
+  with telefonEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 10;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  emailEdit = formKayit.AddNewProEdit(kayitScroll, 'emailEdit', 'E-posta adresiniz');
+  with emailEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 10;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  sifreEdit = formKayit.AddNewProEdit(kayitScroll, 'sifreEdit', 'Sifre (en az 4 karakter)');
+  with sifreEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 10;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    Password = True;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  sifreTekrarEdit = formKayit.AddNewProEdit(kayitScroll, 'sifreTekrarEdit', 'Sifre tekrar');
+  with sifreTekrarEdit do
+  {
+    Align = alTop;
+    Height = 50;
+    Margins.Top = 10;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    Password = True;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    clProSettings.FontSize = 14;
+    clProSettings.BorderColor = clAlphaColor.clHexToColor('#333333');
+    clProSettings.BorderWidth = 1;
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 10;
+    clProSettings.RoundWidth = 10;
+    SetclProSettings(clProSettings);
+  }
+
+  hataMesajLbl = formKayit.AddNewProLabel(kayitScroll, 'hataMesajLbl', '');
+  with hataMesajLbl do
+  {
+    Align = alTop;
+    Height = 22;
+    Margins.Top = 8;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    clProSettings.FontSize = 12;
+    clProSettings.FontHorzAlign = palCenter;
+    SetclProSettings(clProSettings);
+  }
+
+  kaydetBtn = formKayit.AddNewProButton(kayitScroll, 'kaydetBtn', 'Kayit Ol');
+  with kaydetBtn do
+  {
+    Align = alTop;
+    Height = 55;
+    Margins.Top = 14;
+    Margins.Left = 30;
+    Margins.Right = 30;
+    Margins.Bottom = 20;
+    clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+    clProSettings.FontSize = 17;
+    clProSettings.FontHorzAlign = palCenter;
+    clProSettings.FontVertAlign = palCenter;
+    clProSettings.TextSettings.Font.Style = [fsBold];
+    clProSettings.IsRound = True;
+    clProSettings.RoundHeight = 12;
+    clProSettings.RoundWidth = 12;
+    clProSettings.BorderWidth = 0;
+    SetclProSettings(clProSettings);
+  }
+  formKayit.AddNewEvent(kaydetBtn, tbeOnClick, 'kaydetBtn_OnClick');
+
+  formKayit.Run;
+}

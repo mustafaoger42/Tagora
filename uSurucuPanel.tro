@@ -1,0 +1,773 @@
+var
+  formSPanel: TclForm;
+  headerPanel: TclProPanel;
+  baslikLbl: TclProLabel;
+  durumLbl: TclProLabel;
+  cikisBtn: TclProButton;
+
+  bilgiKart: TclProPanel;
+  surucuAdLbl: TclProLabel;
+  surucuAracLbl: TclProLabel;
+  surucuPlakaLbl: TclProLabel;
+  surucuPuanLbl: TclProLabel;
+
+  durumKart: TclProPanel;
+  durumBaslikLbl: TclProLabel;
+  musaitBtn: TclProButton;
+  mesgulBtn: TclProButton;
+  aktifDurumLbl: TclProLabel;
+
+  cagriKart: TclProPanel;
+  cagriBaslikLbl: TclProLabel;
+  cagriYolcuLbl: TclProLabel;
+  cagriNeredenLbl: TclProLabel;
+  cagriNereyeLbl: TclProLabel;
+  cagriUcretLbl: TclProLabel;
+  cagriTipLbl: TclProLabel;
+  cagriKabulBtn: TclProButton;
+  cagriRedBtn: TclProButton;
+  cagriYokLbl: TclProLabel;
+
+  aktifCagriKart: TclProPanel;
+  aktifBaslikLbl: TclProLabel;
+  aktifYolcuLbl: TclProLabel;
+  aktifGuzergahLbl: TclProLabel;
+  aktifUcretLbl: TclProLabel;
+  aktifDurumBilgiLbl: TclProLabel;
+  yolculukBaslatBtn: TclProButton;
+  yolculukBitirBtn: TclProButton;
+
+  istatKart: TclProPanel;
+  istatBaslikLbl: TclProLabel;
+  toplamYolculukLbl: TclProLabel;
+  toplamKazancLbl: TclProLabel;
+
+  scrollPanel: TclVertScrollBox;
+
+  aktifSurucuID: Integer;
+  surucuAd: String;
+  surucuArac: String;
+  surucuPlaka: String;
+  surucuPuan: String;
+  surucuDurum: String;
+  aktifYolculukID: Integer;
+  aktifYolcuAd: String;
+  dbyolu: String;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void surucuBilgiYukle;
+{
+  dbBaglan;
+  aktifSurucuID = 0;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'SELECT SurucuID FROM TblAktifSurucu';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    aktifSurucuID = clomosy.DBSQLiteQuery.FieldByName('SurucuID').AsInteger;
+  }
+
+  if (aktifSurucuID > 0)
+  {
+    clomosy.DBSQLiteQuery.Close;
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'SELECT surucu_ad, surucu_arac, surucu_plaka, surucu_puan, surucu_durum FROM TblSurucular WHERE ID = ' + IntToStr(aktifSurucuID);
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    if (not clomosy.DBSQLiteQuery.EOF)
+    {
+      surucuAd = clomosy.DBSQLiteQuery.FieldByName('surucu_ad').AsString;
+      surucuArac = clomosy.DBSQLiteQuery.FieldByName('surucu_arac').AsString;
+      surucuPlaka = clomosy.DBSQLiteQuery.FieldByName('surucu_plaka').AsString;
+      surucuPuan = clomosy.DBSQLiteQuery.FieldByName('surucu_puan').AsString;
+      surucuDurum = clomosy.DBSQLiteQuery.FieldByName('surucu_durum').AsString;
+    }
+  }
+}
+
+void bekleyenCagriKontrol;
+{
+  dbBaglan;
+  aktifYolculukID = 0;
+  aktifYolcuAd = '';
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT y.ID, y.nereden, y.nereye, y.ucret, y.arac_tipi, y.durum, y.odeme_yontemi, k.kullanici_ad, k.kullanici_soyad ' +
+    'FROM TblYolculuklar y ' +
+    'LEFT JOIN TblKullanicilar k ON y.KullaniciID = k.ID ' +
+    'WHERE y.SurucuID = ' + IntToStr(aktifSurucuID) +
+    ' AND y.durum IN (' + QuotedStr('araniyor') + ', ' + QuotedStr('yolda') + ', ' + QuotedStr('bindi') + ') ' +
+    'ORDER BY y.ID DESC LIMIT 1';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    aktifYolculukID = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+    aktifYolcuAd = clomosy.DBSQLiteQuery.FieldByName('kullanici_ad').AsString + ' ' + clomosy.DBSQLiteQuery.FieldByName('kullanici_soyad').AsString;
+
+    if (clomosy.DBSQLiteQuery.FieldByName('durum').AsString == 'araniyor')
+    {
+      // Bekleyen cagri var - kabul/red goster
+      cagriKart.Visible = True;
+      cagriYokLbl.Visible = False;
+      cagriYolcuLbl.Text = 'Yolcu: ' + aktifYolcuAd;
+      cagriNeredenLbl.Text = 'Nereden: ' + clomosy.DBSQLiteQuery.FieldByName('nereden').AsString;
+      cagriNereyeLbl.Text = 'Nereye: ' + clomosy.DBSQLiteQuery.FieldByName('nereye').AsString;
+      cagriUcretLbl.Text = 'Ucret: ' + clomosy.DBSQLiteQuery.FieldByName('ucret').AsString + ' TL (' + clomosy.DBSQLiteQuery.FieldByName('odeme_yontemi').AsString + ')';
+      cagriTipLbl.Text = 'Tip: ' + clomosy.DBSQLiteQuery.FieldByName('arac_tipi').AsString;
+      cagriKabulBtn.Visible = True;
+      cagriRedBtn.Visible = True;
+      aktifCagriKart.Visible = False;
+    }
+    else
+    {
+      // Aktif yolculuk var
+      cagriKart.Visible = False;
+      aktifCagriKart.Visible = True;
+      aktifYolcuLbl.Text = 'Yolcu: ' + aktifYolcuAd;
+      aktifGuzergahLbl.Text = clomosy.DBSQLiteQuery.FieldByName('nereden').AsString + ' -> ' + clomosy.DBSQLiteQuery.FieldByName('nereye').AsString;
+      aktifUcretLbl.Text = 'Ucret: ' + clomosy.DBSQLiteQuery.FieldByName('ucret').AsString + ' TL';
+      aktifDurumBilgiLbl.Text = 'Durum: ' + clomosy.DBSQLiteQuery.FieldByName('durum').AsString;
+
+      if (clomosy.DBSQLiteQuery.FieldByName('durum').AsString == 'yolda')
+      {
+        yolculukBaslatBtn.Visible = True;
+        yolculukBitirBtn.Visible = False;
+      }
+      else
+      {
+        if (clomosy.DBSQLiteQuery.FieldByName('durum').AsString == 'bindi')
+        {
+          yolculukBaslatBtn.Visible = False;
+          yolculukBitirBtn.Visible = True;
+        }
+      }
+    }
+  }
+  else
+  {
+    cagriKart.Visible = True;
+    cagriYokLbl.Visible = True;
+    cagriYolcuLbl.Text = '';
+    cagriNeredenLbl.Text = '';
+    cagriNereyeLbl.Text = '';
+    cagriUcretLbl.Text = '';
+    cagriTipLbl.Text = '';
+    cagriKabulBtn.Visible = False;
+    cagriRedBtn.Visible = False;
+    aktifCagriKart.Visible = False;
+  }
+}
+
+void durumGuncelle;
+{
+  if (surucuDurum == 'musait')
+  {
+    aktifDurumLbl.Text = 'Durum: MUSAIT';
+    aktifDurumLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    aktifDurumLbl.SetclProSettings(aktifDurumLbl.clProSettings);
+
+    musaitBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a3a1a');
+    musaitBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    musaitBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50');
+    musaitBtn.clProSettings.BorderWidth = 1;
+    musaitBtn.SetclProSettings(musaitBtn.clProSettings);
+
+    mesgulBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    mesgulBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    mesgulBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+    mesgulBtn.clProSettings.BorderWidth = 1;
+    mesgulBtn.SetclProSettings(mesgulBtn.clProSettings);
+  }
+  else
+  {
+    aktifDurumLbl.Text = 'Durum: MESGUL';
+    aktifDurumLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    aktifDurumLbl.SetclProSettings(aktifDurumLbl.clProSettings);
+
+    mesgulBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#3a1a1a');
+    mesgulBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    mesgulBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#ef4444');
+    mesgulBtn.clProSettings.BorderWidth = 1;
+    mesgulBtn.SetclProSettings(mesgulBtn.clProSettings);
+
+    musaitBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    musaitBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    musaitBtn.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+    musaitBtn.clProSettings.BorderWidth = 1;
+    musaitBtn.SetclProSettings(musaitBtn.clProSettings);
+  }
+}
+
+void cikisBtn_OnClick;
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'UPDATE TblAktifSurucu SET SurucuID = 0';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.RunUnit('uGiris');
+  formSPanel.Close;
+}
+
+void musaitBtn_OnClick;
+{
+  surucuDurum = 'musait';
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('musait') + ' WHERE ID = ' + IntToStr(aktifSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  durumGuncelle;
+}
+
+void mesgulBtn_OnClick;
+{
+  surucuDurum = 'mesgul';
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('mesgul') + ' WHERE ID = ' + IntToStr(aktifSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  durumGuncelle;
+}
+
+void cagriKabulBtn_OnClick;
+{
+  if (aktifYolculukID == 0)
+  {
+    ShowMessage('Kabul edilecek cagri yok.');
+    Exit;
+  }
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblYolculuklar SET durum = ' + QuotedStr('yolda') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  surucuDurum = 'mesgul';
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('mesgul') + ' WHERE ID = ' + IntToStr(aktifSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  ShowMessage('Cagri kabul edildi! Yolcuya dogru gidin.');
+
+  durumGuncelle;
+  bekleyenCagriKontrol;
+}
+
+void cagriRedBtn_OnClick;
+{
+  if (aktifYolculukID == 0)
+  {
+    ShowMessage('Reddedilecek cagri yok.');
+    Exit;
+  }
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblYolculuklar SET durum = ' + QuotedStr('iptal') +
+    ', iptal_nedeni = ' + QuotedStr('Surucu tarafindan reddedildi') +
+    ', iptal_zamani = ' + QuotedStr(DateTimeToStr(Now)) +
+    ' WHERE ID = ' + IntToStr(aktifYolculukID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('musait') + ' WHERE ID = ' + IntToStr(aktifSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  surucuDurum = 'musait';
+
+  ShowMessage('Cagri reddedildi.');
+
+  durumGuncelle;
+  bekleyenCagriKontrol;
+}
+
+void yolculukBaslatBtn_OnClick;
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblYolculuklar SET durum = ' + QuotedStr('bindi') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  ShowMessage('Yolculuk basladi!');
+  bekleyenCagriKontrol;
+}
+
+void yolculukBitirBtn_OnClick;
+{
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblYolculuklar SET durum = ' + QuotedStr('tamamlandi') + ' WHERE ID = ' + IntToStr(aktifYolculukID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'UPDATE TblSurucular SET surucu_durum = ' + QuotedStr('musait') + ' WHERE ID = ' + IntToStr(aktifSurucuID);
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  surucuDurum = 'musait';
+
+  ShowMessage('Yolculuk tamamlandi!');
+
+  durumGuncelle;
+  bekleyenCagriKontrol;
+}
+
+{
+  surucuBilgiYukle;
+
+  if (aktifSurucuID <= 0)
+  {
+    clomosy.RunUnit('uSurucuGiris');
+  }
+  else
+  {
+    formSPanel = TclForm.Create(Self);
+    formSPanel.SetFormColor('#0a0a0a', '', clGNone);
+
+    headerPanel = formSPanel.AddNewProPanel(formSPanel, 'headerPanel');
+    headerPanel.Align = alTop;
+    headerPanel.Height = 80;
+    headerPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+    headerPanel.clProSettings.BorderWidth = 0;
+    headerPanel.SetclProSettings(headerPanel.clProSettings);
+
+    baslikLbl = formSPanel.AddNewProLabel(headerPanel, 'baslikLbl', 'Surucu Paneli');
+    baslikLbl.Align = alClient;
+    baslikLbl.Margins.Left = 18;
+    baslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    baslikLbl.clProSettings.FontSize = 22;
+    baslikLbl.clProSettings.FontVertAlign = palCenter;
+    baslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    baslikLbl.SetclProSettings(baslikLbl.clProSettings);
+
+    cikisBtn = formSPanel.AddNewProButton(headerPanel, 'cikisBtn', 'Cikis');
+    cikisBtn.Align = alRight;
+    cikisBtn.Width = 70;
+    cikisBtn.Margins.Top = 20;
+    cikisBtn.Margins.Right = 14;
+    cikisBtn.Margins.Bottom = 20;
+    cikisBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1f1f1f');
+    cikisBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ef4444');
+    cikisBtn.clProSettings.FontSize = 12;
+    cikisBtn.clProSettings.FontHorzAlign = palCenter;
+    cikisBtn.clProSettings.FontVertAlign = palCenter;
+    cikisBtn.clProSettings.IsRound = True;
+    cikisBtn.clProSettings.RoundHeight = 10;
+    cikisBtn.clProSettings.RoundWidth = 10;
+    cikisBtn.clProSettings.BorderWidth = 0;
+    cikisBtn.SetclProSettings(cikisBtn.clProSettings);
+    formSPanel.AddNewEvent(cikisBtn, tbeOnClick, 'cikisBtn_OnClick');
+
+    scrollPanel = formSPanel.AddNewVertScrollBox(formSPanel, 'scrollPanel');
+    scrollPanel.Align = alClient;
+    scrollPanel.Margins.Top = 4;
+    scrollPanel.Margins.Left = 8;
+    scrollPanel.Margins.Right = 8;
+    scrollPanel.Margins.Bottom = 8;
+
+    // Surucu bilgi karti
+    bilgiKart = formSPanel.AddNewProPanel(scrollPanel, 'bilgiKart');
+    bilgiKart.Align = alTop;
+    bilgiKart.Height = 120;
+    bilgiKart.Margins.Top = 8;
+    bilgiKart.Margins.Left = 6;
+    bilgiKart.Margins.Right = 6;
+    bilgiKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    bilgiKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222');
+    bilgiKart.clProSettings.BorderWidth = 1;
+    bilgiKart.clProSettings.IsRound = True;
+    bilgiKart.clProSettings.RoundHeight = 16;
+    bilgiKart.clProSettings.RoundWidth = 16;
+    bilgiKart.SetclProSettings(bilgiKart.clProSettings);
+
+    surucuAdLbl = formSPanel.AddNewProLabel(bilgiKart, 'surucuAdLbl', surucuAd);
+    surucuAdLbl.Align = alTop;
+    surucuAdLbl.Height = 26;
+    surucuAdLbl.Margins.Top = 14;
+    surucuAdLbl.Margins.Left = 16;
+    surucuAdLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    surucuAdLbl.clProSettings.FontSize = 18;
+    surucuAdLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    surucuAdLbl.SetclProSettings(surucuAdLbl.clProSettings);
+
+    surucuAracLbl = formSPanel.AddNewProLabel(bilgiKart, 'surucuAracLbl', 'Arac: ' + surucuArac);
+    surucuAracLbl.Align = alTop;
+    surucuAracLbl.Height = 20;
+    surucuAracLbl.Margins.Top = 4;
+    surucuAracLbl.Margins.Left = 16;
+    surucuAracLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    surucuAracLbl.clProSettings.FontSize = 13;
+    surucuAracLbl.SetclProSettings(surucuAracLbl.clProSettings);
+
+    surucuPlakaLbl = formSPanel.AddNewProLabel(bilgiKart, 'surucuPlakaLbl', 'Plaka: ' + surucuPlaka);
+    surucuPlakaLbl.Align = alTop;
+    surucuPlakaLbl.Height = 20;
+    surucuPlakaLbl.Margins.Top = 2;
+    surucuPlakaLbl.Margins.Left = 16;
+    surucuPlakaLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    surucuPlakaLbl.clProSettings.FontSize = 13;
+    surucuPlakaLbl.SetclProSettings(surucuPlakaLbl.clProSettings);
+
+    surucuPuanLbl = formSPanel.AddNewProLabel(bilgiKart, 'surucuPuanLbl', 'Puan: ' + surucuPuan);
+    surucuPuanLbl.Align = alTop;
+    surucuPuanLbl.Height = 20;
+    surucuPuanLbl.Margins.Top = 2;
+    surucuPuanLbl.Margins.Left = 16;
+    surucuPuanLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    surucuPuanLbl.clProSettings.FontSize = 13;
+    surucuPuanLbl.SetclProSettings(surucuPuanLbl.clProSettings);
+
+    // Durum karti
+    durumKart = formSPanel.AddNewProPanel(scrollPanel, 'durumKart');
+    durumKart.Align = alTop;
+    durumKart.Height = 80;
+    durumKart.Margins.Top = 12;
+    durumKart.Margins.Left = 6;
+    durumKart.Margins.Right = 6;
+    durumKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    durumKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222');
+    durumKart.clProSettings.BorderWidth = 1;
+    durumKart.clProSettings.IsRound = True;
+    durumKart.clProSettings.RoundHeight = 16;
+    durumKart.clProSettings.RoundWidth = 16;
+    durumKart.SetclProSettings(durumKart.clProSettings);
+
+    aktifDurumLbl = formSPanel.AddNewProLabel(durumKart, 'aktifDurumLbl', 'Durum: -');
+    aktifDurumLbl.Align = alTop;
+    aktifDurumLbl.Height = 24;
+    aktifDurumLbl.Margins.Top = 10;
+    aktifDurumLbl.Margins.Left = 16;
+    aktifDurumLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    aktifDurumLbl.clProSettings.FontSize = 14;
+    aktifDurumLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    aktifDurumLbl.SetclProSettings(aktifDurumLbl.clProSettings);
+
+    musaitBtn = formSPanel.AddNewProButton(durumKart, 'musaitBtn', 'Musait');
+    musaitBtn.Align = alLeft;
+    musaitBtn.Width = 150;
+    musaitBtn.Margins.Top = 6;
+    musaitBtn.Margins.Left = 16;
+    musaitBtn.Margins.Right = 6;
+    musaitBtn.Margins.Bottom = 10;
+    musaitBtn.clProSettings.FontSize = 13;
+    musaitBtn.clProSettings.FontHorzAlign = palCenter;
+    musaitBtn.clProSettings.FontVertAlign = palCenter;
+    musaitBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    musaitBtn.clProSettings.IsRound = True;
+    musaitBtn.clProSettings.RoundHeight = 10;
+    musaitBtn.clProSettings.RoundWidth = 10;
+    musaitBtn.SetclProSettings(musaitBtn.clProSettings);
+    formSPanel.AddNewEvent(musaitBtn, tbeOnClick, 'musaitBtn_OnClick');
+
+    mesgulBtn = formSPanel.AddNewProButton(durumKart, 'mesgulBtn', 'Mesgul');
+    mesgulBtn.Align = alLeft;
+    mesgulBtn.Width = 150;
+    mesgulBtn.Margins.Top = 6;
+    mesgulBtn.Margins.Left = 6;
+    mesgulBtn.Margins.Right = 16;
+    mesgulBtn.Margins.Bottom = 10;
+    mesgulBtn.clProSettings.FontSize = 13;
+    mesgulBtn.clProSettings.FontHorzAlign = palCenter;
+    mesgulBtn.clProSettings.FontVertAlign = palCenter;
+    mesgulBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    mesgulBtn.clProSettings.IsRound = True;
+    mesgulBtn.clProSettings.RoundHeight = 10;
+    mesgulBtn.clProSettings.RoundWidth = 10;
+    mesgulBtn.SetclProSettings(mesgulBtn.clProSettings);
+    formSPanel.AddNewEvent(mesgulBtn, tbeOnClick, 'mesgulBtn_OnClick');
+
+    // Gelen cagri karti
+    cagriKart = formSPanel.AddNewProPanel(scrollPanel, 'cagriKart');
+    cagriKart.Align = alTop;
+    cagriKart.Height = 220;
+    cagriKart.Margins.Top = 12;
+    cagriKart.Margins.Left = 6;
+    cagriKart.Margins.Right = 6;
+    cagriKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    cagriKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#F5C400');
+    cagriKart.clProSettings.BorderWidth = 1;
+    cagriKart.clProSettings.IsRound = True;
+    cagriKart.clProSettings.RoundHeight = 16;
+    cagriKart.clProSettings.RoundWidth = 16;
+    cagriKart.SetclProSettings(cagriKart.clProSettings);
+
+    cagriBaslikLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriBaslikLbl', 'Gelen Cagri');
+    cagriBaslikLbl.Align = alTop;
+    cagriBaslikLbl.Height = 26;
+    cagriBaslikLbl.Margins.Top = 14;
+    cagriBaslikLbl.Margins.Left = 16;
+    cagriBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    cagriBaslikLbl.clProSettings.FontSize = 16;
+    cagriBaslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    cagriBaslikLbl.SetclProSettings(cagriBaslikLbl.clProSettings);
+
+    cagriYolcuLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriYolcuLbl', '');
+    cagriYolcuLbl.Align = alTop;
+    cagriYolcuLbl.Height = 20;
+    cagriYolcuLbl.Margins.Top = 6;
+    cagriYolcuLbl.Margins.Left = 16;
+    cagriYolcuLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    cagriYolcuLbl.clProSettings.FontSize = 13;
+    cagriYolcuLbl.SetclProSettings(cagriYolcuLbl.clProSettings);
+
+    cagriNeredenLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriNeredenLbl', '');
+    cagriNeredenLbl.Align = alTop;
+    cagriNeredenLbl.Height = 20;
+    cagriNeredenLbl.Margins.Top = 2;
+    cagriNeredenLbl.Margins.Left = 16;
+    cagriNeredenLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    cagriNeredenLbl.clProSettings.FontSize = 12;
+    cagriNeredenLbl.SetclProSettings(cagriNeredenLbl.clProSettings);
+
+    cagriNereyeLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriNereyeLbl', '');
+    cagriNereyeLbl.Align = alTop;
+    cagriNereyeLbl.Height = 20;
+    cagriNereyeLbl.Margins.Top = 2;
+    cagriNereyeLbl.Margins.Left = 16;
+    cagriNereyeLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    cagriNereyeLbl.clProSettings.FontSize = 12;
+    cagriNereyeLbl.SetclProSettings(cagriNereyeLbl.clProSettings);
+
+    cagriUcretLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriUcretLbl', '');
+    cagriUcretLbl.Align = alTop;
+    cagriUcretLbl.Height = 20;
+    cagriUcretLbl.Margins.Top = 2;
+    cagriUcretLbl.Margins.Left = 16;
+    cagriUcretLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    cagriUcretLbl.clProSettings.FontSize = 13;
+    cagriUcretLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    cagriUcretLbl.SetclProSettings(cagriUcretLbl.clProSettings);
+
+    cagriTipLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriTipLbl', '');
+    cagriTipLbl.Align = alTop;
+    cagriTipLbl.Height = 18;
+    cagriTipLbl.Margins.Top = 2;
+    cagriTipLbl.Margins.Left = 16;
+    cagriTipLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    cagriTipLbl.clProSettings.FontSize = 11;
+    cagriTipLbl.SetclProSettings(cagriTipLbl.clProSettings);
+
+    cagriKabulBtn = formSPanel.AddNewProButton(cagriKart, 'cagriKabulBtn', 'Kabul Et');
+    cagriKabulBtn.Align = alLeft;
+    cagriKabulBtn.Width = 155;
+    cagriKabulBtn.Margins.Top = 8;
+    cagriKabulBtn.Margins.Left = 16;
+    cagriKabulBtn.Margins.Right = 4;
+    cagriKabulBtn.Margins.Bottom = 14;
+    cagriKabulBtn.Visible = False;
+    cagriKabulBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#4CAF50');
+    cagriKabulBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    cagriKabulBtn.clProSettings.FontSize = 14;
+    cagriKabulBtn.clProSettings.FontHorzAlign = palCenter;
+    cagriKabulBtn.clProSettings.FontVertAlign = palCenter;
+    cagriKabulBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    cagriKabulBtn.clProSettings.IsRound = True;
+    cagriKabulBtn.clProSettings.RoundHeight = 12;
+    cagriKabulBtn.clProSettings.RoundWidth = 12;
+    cagriKabulBtn.SetclProSettings(cagriKabulBtn.clProSettings);
+    formSPanel.AddNewEvent(cagriKabulBtn, tbeOnClick, 'cagriKabulBtn_OnClick');
+
+    cagriRedBtn = formSPanel.AddNewProButton(cagriKart, 'cagriRedBtn', 'Reddet');
+    cagriRedBtn.Align = alLeft;
+    cagriRedBtn.Width = 155;
+    cagriRedBtn.Margins.Top = 8;
+    cagriRedBtn.Margins.Left = 4;
+    cagriRedBtn.Margins.Right = 16;
+    cagriRedBtn.Margins.Bottom = 14;
+    cagriRedBtn.Visible = False;
+    cagriRedBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#ef4444');
+    cagriRedBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    cagriRedBtn.clProSettings.FontSize = 14;
+    cagriRedBtn.clProSettings.FontHorzAlign = palCenter;
+    cagriRedBtn.clProSettings.FontVertAlign = palCenter;
+    cagriRedBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    cagriRedBtn.clProSettings.IsRound = True;
+    cagriRedBtn.clProSettings.RoundHeight = 12;
+    cagriRedBtn.clProSettings.RoundWidth = 12;
+    cagriRedBtn.SetclProSettings(cagriRedBtn.clProSettings);
+    formSPanel.AddNewEvent(cagriRedBtn, tbeOnClick, 'cagriRedBtn_OnClick');
+
+    cagriYokLbl = formSPanel.AddNewProLabel(cagriKart, 'cagriYokLbl', 'Bekleyen cagri yok.');
+    cagriYokLbl.Align = alTop;
+    cagriYokLbl.Height = 40;
+    cagriYokLbl.Margins.Top = 10;
+    cagriYokLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    cagriYokLbl.clProSettings.FontSize = 13;
+    cagriYokLbl.clProSettings.FontHorzAlign = palCenter;
+    cagriYokLbl.SetclProSettings(cagriYokLbl.clProSettings);
+
+    // Aktif yolculuk karti
+    aktifCagriKart = formSPanel.AddNewProPanel(scrollPanel, 'aktifCagriKart');
+    aktifCagriKart.Align = alTop;
+    aktifCagriKart.Height = 200;
+    aktifCagriKart.Margins.Top = 12;
+    aktifCagriKart.Margins.Left = 6;
+    aktifCagriKart.Margins.Right = 6;
+    aktifCagriKart.Visible = False;
+    aktifCagriKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    aktifCagriKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#4CAF50');
+    aktifCagriKart.clProSettings.BorderWidth = 1;
+    aktifCagriKart.clProSettings.IsRound = True;
+    aktifCagriKart.clProSettings.RoundHeight = 16;
+    aktifCagriKart.clProSettings.RoundWidth = 16;
+    aktifCagriKart.SetclProSettings(aktifCagriKart.clProSettings);
+
+    aktifBaslikLbl = formSPanel.AddNewProLabel(aktifCagriKart, 'aktifBaslikLbl', 'Aktif Yolculuk');
+    aktifBaslikLbl.Align = alTop;
+    aktifBaslikLbl.Height = 26;
+    aktifBaslikLbl.Margins.Top = 14;
+    aktifBaslikLbl.Margins.Left = 16;
+    aktifBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#4CAF50');
+    aktifBaslikLbl.clProSettings.FontSize = 16;
+    aktifBaslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    aktifBaslikLbl.SetclProSettings(aktifBaslikLbl.clProSettings);
+
+    aktifYolcuLbl = formSPanel.AddNewProLabel(aktifCagriKart, 'aktifYolcuLbl', '');
+    aktifYolcuLbl.Align = alTop;
+    aktifYolcuLbl.Height = 20;
+    aktifYolcuLbl.Margins.Top = 6;
+    aktifYolcuLbl.Margins.Left = 16;
+    aktifYolcuLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    aktifYolcuLbl.clProSettings.FontSize = 13;
+    aktifYolcuLbl.SetclProSettings(aktifYolcuLbl.clProSettings);
+
+    aktifGuzergahLbl = formSPanel.AddNewProLabel(aktifCagriKart, 'aktifGuzergahLbl', '');
+    aktifGuzergahLbl.Align = alTop;
+    aktifGuzergahLbl.Height = 20;
+    aktifGuzergahLbl.Margins.Top = 2;
+    aktifGuzergahLbl.Margins.Left = 16;
+    aktifGuzergahLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    aktifGuzergahLbl.clProSettings.FontSize = 12;
+    aktifGuzergahLbl.SetclProSettings(aktifGuzergahLbl.clProSettings);
+
+    aktifUcretLbl = formSPanel.AddNewProLabel(aktifCagriKart, 'aktifUcretLbl', '');
+    aktifUcretLbl.Align = alTop;
+    aktifUcretLbl.Height = 20;
+    aktifUcretLbl.Margins.Top = 2;
+    aktifUcretLbl.Margins.Left = 16;
+    aktifUcretLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    aktifUcretLbl.clProSettings.FontSize = 13;
+    aktifUcretLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    aktifUcretLbl.SetclProSettings(aktifUcretLbl.clProSettings);
+
+    aktifDurumBilgiLbl = formSPanel.AddNewProLabel(aktifCagriKart, 'aktifDurumBilgiLbl', '');
+    aktifDurumBilgiLbl.Align = alTop;
+    aktifDurumBilgiLbl.Height = 20;
+    aktifDurumBilgiLbl.Margins.Top = 2;
+    aktifDurumBilgiLbl.Margins.Left = 16;
+    aktifDurumBilgiLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+    aktifDurumBilgiLbl.clProSettings.FontSize = 12;
+    aktifDurumBilgiLbl.SetclProSettings(aktifDurumBilgiLbl.clProSettings);
+
+    yolculukBaslatBtn = formSPanel.AddNewProButton(aktifCagriKart, 'yolculukBaslatBtn', 'Yolculugu Baslat');
+    yolculukBaslatBtn.Align = alTop;
+    yolculukBaslatBtn.Height = 48;
+    yolculukBaslatBtn.Margins.Top = 10;
+    yolculukBaslatBtn.Margins.Left = 16;
+    yolculukBaslatBtn.Margins.Right = 16;
+    yolculukBaslatBtn.Visible = False;
+    yolculukBaslatBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yolculukBaslatBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+    yolculukBaslatBtn.clProSettings.FontSize = 14;
+    yolculukBaslatBtn.clProSettings.FontHorzAlign = palCenter;
+    yolculukBaslatBtn.clProSettings.FontVertAlign = palCenter;
+    yolculukBaslatBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    yolculukBaslatBtn.clProSettings.IsRound = True;
+    yolculukBaslatBtn.clProSettings.RoundHeight = 12;
+    yolculukBaslatBtn.clProSettings.RoundWidth = 12;
+    yolculukBaslatBtn.SetclProSettings(yolculukBaslatBtn.clProSettings);
+    formSPanel.AddNewEvent(yolculukBaslatBtn, tbeOnClick, 'yolculukBaslatBtn_OnClick');
+
+    yolculukBitirBtn = formSPanel.AddNewProButton(aktifCagriKart, 'yolculukBitirBtn', 'Yolculugu Bitir');
+    yolculukBitirBtn.Align = alTop;
+    yolculukBitirBtn.Height = 48;
+    yolculukBitirBtn.Margins.Top = 8;
+    yolculukBitirBtn.Margins.Left = 16;
+    yolculukBitirBtn.Margins.Right = 16;
+    yolculukBitirBtn.Visible = False;
+    yolculukBitirBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#4CAF50');
+    yolculukBitirBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+    yolculukBitirBtn.clProSettings.FontSize = 14;
+    yolculukBitirBtn.clProSettings.FontHorzAlign = palCenter;
+    yolculukBitirBtn.clProSettings.FontVertAlign = palCenter;
+    yolculukBitirBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+    yolculukBitirBtn.clProSettings.IsRound = True;
+    yolculukBitirBtn.clProSettings.RoundHeight = 12;
+    yolculukBitirBtn.clProSettings.RoundWidth = 12;
+    yolculukBitirBtn.SetclProSettings(yolculukBitirBtn.clProSettings);
+    formSPanel.AddNewEvent(yolculukBitirBtn, tbeOnClick, 'yolculukBitirBtn_OnClick');
+
+    // Istatistik karti
+    istatKart = formSPanel.AddNewProPanel(scrollPanel, 'istatKart');
+    istatKart.Align = alTop;
+    istatKart.Height = 90;
+    istatKart.Margins.Top = 12;
+    istatKart.Margins.Left = 6;
+    istatKart.Margins.Right = 6;
+    istatKart.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    istatKart.clProSettings.BorderColor = clAlphaColor.clHexToColor('#222222');
+    istatKart.clProSettings.BorderWidth = 1;
+    istatKart.clProSettings.IsRound = True;
+    istatKart.clProSettings.RoundHeight = 16;
+    istatKart.clProSettings.RoundWidth = 16;
+    istatKart.SetclProSettings(istatKart.clProSettings);
+
+    istatBaslikLbl = formSPanel.AddNewProLabel(istatKart, 'istatBaslikLbl', 'Istatistikler');
+    istatBaslikLbl.Align = alTop;
+    istatBaslikLbl.Height = 24;
+    istatBaslikLbl.Margins.Top = 12;
+    istatBaslikLbl.Margins.Left = 16;
+    istatBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+    istatBaslikLbl.clProSettings.FontSize = 14;
+    istatBaslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+    istatBaslikLbl.SetclProSettings(istatBaslikLbl.clProSettings);
+
+    dbBaglan;
+    clomosy.DBSQLiteQuery.Close;
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'SELECT COUNT(*) as sayi, COALESCE(SUM(ucret),0) as toplam FROM TblYolculuklar WHERE SurucuID = ' + IntToStr(aktifSurucuID) + ' AND durum = ' + QuotedStr('tamamlandi');
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    toplamYolculukLbl = formSPanel.AddNewProLabel(istatKart, 'toplamYolculukLbl',
+      'Toplam yolculuk: ' + clomosy.DBSQLiteQuery.FieldByName('sayi').AsString);
+    toplamYolculukLbl.Align = alTop;
+    toplamYolculukLbl.Height = 20;
+    toplamYolculukLbl.Margins.Top = 4;
+    toplamYolculukLbl.Margins.Left = 16;
+    toplamYolculukLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    toplamYolculukLbl.clProSettings.FontSize = 12;
+    toplamYolculukLbl.SetclProSettings(toplamYolculukLbl.clProSettings);
+
+    toplamKazancLbl = formSPanel.AddNewProLabel(istatKart, 'toplamKazancLbl',
+      'Toplam kazanc: ' + clomosy.DBSQLiteQuery.FieldByName('toplam').AsString + ' TL');
+    toplamKazancLbl.Align = alTop;
+    toplamKazancLbl.Height = 20;
+    toplamKazancLbl.Margins.Top = 2;
+    toplamKazancLbl.Margins.Left = 16;
+    toplamKazancLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#cccccc');
+    toplamKazancLbl.clProSettings.FontSize = 12;
+    toplamKazancLbl.SetclProSettings(toplamKazancLbl.clProSettings);
+
+    durumGuncelle;
+    bekleyenCagriKontrol;
+
+    formSPanel.Run;
+  }
+}

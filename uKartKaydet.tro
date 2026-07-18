@@ -1,0 +1,84 @@
+var
+  formKart: TclForm;
+  headerPanel: TclProPanel;
+  baslikLbl: TclProLabel;
+  geriBtn: TclProButton;
+  scrollPanel: TclVertScrollBox;
+
+  eklemeKart: TclProPanel;
+  ekleBaslikLbl: TclProLabel;
+  kartNoEdit: TclProEdit;
+  kartAdEdit: TclProEdit;
+  kartSKTEdit: TclProEdit;
+  kartKaydetBtn: TclProButton;
+
+  mevcutKartKart: TclProPanel;
+  mevcutBaslikLbl: TclProLabel;
+  mevcutKartNoLbl: TclProLabel;
+  mevcutKartAdLbl: TclProLabel;
+  mevcutKartSKTLbl: TclProLabel;
+  kartSilBtn: TclProButton;
+  kartYokLbl: TclProLabel;
+
+  aktifKullaniciID: Integer;
+  dbyolu: String;
+  mevcutKartVar: Boolean;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void kullaniciIDYukle;
+{
+  dbBaglan;
+  aktifKullaniciID = 0;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'SELECT KullaniciID FROM TblAktifKullanici';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    aktifKullaniciID = clomosy.DBSQLiteQuery.FieldByName('KullaniciID').AsInteger;
+  }
+}
+
+void geriBtn_OnClick;
+{
+  clomosy.RunUnit('uAyarlar');
+  formKart.Close;
+}
+
+void mevcutKartiYukle;
+var
+  v_kartNo: String;
+{
+  dbBaglan;
+  mevcutKartVar = False;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT kart_no, kart_ad, son_kullanim FROM TblOdemeYontemleri WHERE KullaniciID = ' +
+    IntToStr(aktifKullaniciID) + ' AND yontem_tipi = ' + QuotedStr('kart') + ' LIMIT 1';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    mevcutKartVar = True;
+    v_kartNo = clomosy.DBSQLiteQuery.FieldByName('kart_no').AsString;
+
+    mevcutKartNoLbl.Text = 'Kart: **** **** **** ' + Copy(v_kartNo, Length(v_kartNo) - 3, 4);
+    mevcutKartAdLbl.Text = 'Ad: ' + clomosy.DBSQLiteQuery.FieldByName('kart_ad').AsString;
+    mevcutKartSKTLbl.Text = 'SKT: ' + clomosy.DBSQLiteQuery.FieldByName('son_kullanim').AsString;
+
+    mevcutKartNoLbl.Visible = True;
+    mevcutKartAdLbl.Visible = True;
+    mevcutKartSKTLbl.Visible = True;
+    kartSilBtn.Visible = True;
+    kartYokLbl.Visible = False;
+  }
+  else
+  {
+    

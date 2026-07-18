@@ -1,0 +1,345 @@
+var
+  dbyolu: String;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+
+  if clomosy.DBSQLiteConnect(dbyolu, '')
+  {
+    // ========== TABLOLAR ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblKullanicilar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'kullanici_ad TEXT NOT NULL, ' +
+      'kullanici_soyad TEXT NOT NULL, ' +
+      'kullanici_telefon TEXT NOT NULL, ' +
+      'kullanici_email TEXT NOT NULL, ' +
+      'kullanici_sifre TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblSurucular (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'surucu_ad TEXT NOT NULL, ' +
+      'surucu_puan TEXT NOT NULL, ' +
+      'surucu_arac TEXT NOT NULL, ' +
+      'surucu_plaka TEXT NOT NULL, ' +
+      'surucu_sifre TEXT DEFAULT ''1234'', ' +
+      'surucu_telefon TEXT DEFAULT '''', ' +
+      'surucu_konum_lat REAL DEFAULT 0, ' +
+      'surucu_konum_lon REAL DEFAULT 0, ' +
+      'surucu_durum TEXT DEFAULT ''musait'', ' +
+      'surucu_aktif INTEGER DEFAULT 1' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblKonumlar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'adres TEXT NOT NULL, ' +
+      'lat REAL DEFAULT 0, ' +
+      'lon REAL DEFAULT 0, ' +
+      'koordinat TEXT DEFAULT '''' ' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblYolculuklar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'SurucuID INTEGER DEFAULT 0, ' +
+      'nereden TEXT NOT NULL, ' +
+      'nereye TEXT NOT NULL, ' +
+      'arac_tipi TEXT NOT NULL, ' +
+      'mesafe_metre INTEGER NOT NULL, ' +
+      'sure_saniye INTEGER NOT NULL, ' +
+      'mesafe_km REAL DEFAULT 0, ' +
+      'sure_dk REAL DEFAULT 0, ' +
+      'ucret INTEGER NOT NULL, ' +
+      'indirim INTEGER DEFAULT 0, ' +
+      'net_ucret INTEGER DEFAULT 0, ' +
+      'odeme_yontemi TEXT DEFAULT ''nakit'', ' +
+      'promosyon_kodu TEXT DEFAULT '''', ' +
+      'surucu_ad TEXT NOT NULL, ' +
+      'plaka TEXT NOT NULL, ' +
+      'tarih TEXT NOT NULL, ' +
+      'durum TEXT NOT NULL, ' +
+      'nereden_lat REAL DEFAULT 0, ' +
+      'nereden_lon REAL DEFAULT 0, ' +
+      'nereye_lat REAL DEFAULT 0, ' +
+      'nereye_lon REAL DEFAULT 0, ' +
+      'iptal_zamani TEXT DEFAULT '''', ' +
+      'iptal_nedeni TEXT DEFAULT '''', ' +
+      'paylasim_kodu TEXT DEFAULT '''', ' +
+      'FOREIGN KEY (KullaniciID) REFERENCES TblKullanicilar(ID)' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblAktifKullanici (' +
+      'KullaniciID INTEGER' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblAktifSurucu (' +
+      'SurucuID INTEGER DEFAULT 0' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblFavoriler (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'baslik TEXT NOT NULL, ' +
+      'adres TEXT NOT NULL, ' +
+      'ikon TEXT NOT NULL, ' +
+      'FOREIGN KEY (KullaniciID) REFERENCES TblKullanicilar(ID)' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblDegerlendirmeler (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'YolculukID INTEGER NOT NULL, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'puan INTEGER NOT NULL, ' +
+      'yorum TEXT, ' +
+      'tarih TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblAyarlar (' +
+      'KullaniciID INTEGER PRIMARY KEY, ' +
+      'bildirimler INTEGER DEFAULT 1, ' +
+      'karanlik_tema INTEGER DEFAULT 1, ' +
+      'dil TEXT DEFAULT ''TR'', ' +
+      'para_birimi TEXT DEFAULT ''TL''' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblOdemeYontemleri (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'yontem_tipi TEXT NOT NULL, ' +
+      'kart_no TEXT DEFAULT '''', ' +
+      'kart_ad TEXT DEFAULT '''', ' +
+      'son_kullanim TEXT DEFAULT '''', ' +
+      'varsayilan INTEGER DEFAULT 0' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblPromosyonlar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'kod TEXT NOT NULL UNIQUE, ' +
+      'indirim_yuzde INTEGER DEFAULT 0, ' +
+      'indirim_tutar INTEGER DEFAULT 0, ' +
+      'min_ucret INTEGER DEFAULT 0, ' +
+      'max_kullanim INTEGER DEFAULT 1, ' +
+      'kullanim_sayisi INTEGER DEFAULT 0, ' +
+      'bitis_tarih TEXT DEFAULT '''', ' +
+      'aktif INTEGER DEFAULT 1' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblKullanilanPromosyonlar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'PromosyonID INTEGER NOT NULL, ' +
+      'YolculukID INTEGER NOT NULL, ' +
+      'tarih TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblBildirimler (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'baslik TEXT NOT NULL, ' +
+      'mesaj TEXT NOT NULL, ' +
+      'tip TEXT DEFAULT ''bilgi'', ' +
+      'okundu INTEGER DEFAULT 0, ' +
+      'tarih TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblSOS (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'YolculukID INTEGER DEFAULT 0, ' +
+      'acil_kisi_ad TEXT DEFAULT '''', ' +
+      'acil_kisi_tel TEXT DEFAULT '''', ' +
+      'mesaj TEXT DEFAULT '''', ' +
+      'tarih TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblAcilKisiler (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'acil_kisi_ad TEXT NOT NULL, ' +
+      'acil_kisi_tel TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblPaylasimlar (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'YolculukID INTEGER NOT NULL, ' +
+      'KullaniciID INTEGER NOT NULL, ' +
+      'paylasim_kodu TEXT NOT NULL, ' +
+      'alici_ad TEXT DEFAULT '''', ' +
+      'alici_tel TEXT DEFAULT '''', ' +
+      'aktif INTEGER DEFAULT 1, ' +
+      'tarih TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    clomosy.DBSQLiteQuery.SQL.Text =
+      'CREATE TABLE IF NOT EXISTS TblDil (' +
+      'ID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      'anahtar TEXT NOT NULL, ' +
+      'tr TEXT NOT NULL, ' +
+      'en TEXT NOT NULL' +
+      ')';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    // ========== VARSAYILAN AKTIF KAYITLAR ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblAktifKullanici';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblAktifKullanici (KullaniciID) VALUES (0)';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblAktifSurucu';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblAktifSurucu (SurucuID) VALUES (0)';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    // ========== VARSAYILAN SURUCULAR ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblSurucular';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblSurucular (surucu_ad, surucu_puan, surucu_arac, surucu_plaka, surucu_sifre) VALUES ' +
+        '(' + QuotedStr('Personel A') + ', ' + QuotedStr('4.9') + ', ' + QuotedStr('Toyota Corolla') + ', ' + QuotedStr('42 ABC 123') + ', ' + QuotedStr('1234') + ')';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblSurucular (surucu_ad, surucu_puan, surucu_arac, surucu_plaka, surucu_sifre) VALUES ' +
+        '(' + QuotedStr('Personel B') + ', ' + QuotedStr('4.7') + ', ' + QuotedStr('Honda Civic') + ', ' + QuotedStr('42 DEF 456') + ', ' + QuotedStr('1234') + ')';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblSurucular (surucu_ad, surucu_puan, surucu_arac, surucu_plaka, surucu_sifre) VALUES ' +
+        '(' + QuotedStr('Personel C') + ', ' + QuotedStr('5.0') + ', ' + QuotedStr('BMW M8') + ', ' + QuotedStr('42 GHI 789') + ', ' + QuotedStr('1234') + ')';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    // ========== VARSAYILAN PROMOSYONLAR ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblPromosyonlar';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblPromosyonlar (kod, indirim_yuzde, indirim_tutar, min_ucret, max_kullanim, aktif) VALUES ' +
+        '(' + QuotedStr('HOSGELDIN') + ', 20, 0, 30, 1, 1)';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblPromosyonlar (kod, indirim_yuzde, indirim_tutar, min_ucret, max_kullanim, aktif) VALUES ' +
+        '(' + QuotedStr('INDIRIM10') + ', 0, 10, 20, 3, 1)';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+
+      clomosy.DBSQLiteQuery.SQL.Text =
+        'INSERT INTO TblPromosyonlar (kod, indirim_yuzde, indirim_tutar, min_ucret, max_kullanim, aktif) VALUES ' +
+        '(' + QuotedStr('VIP50') + ', 50, 0, 50, 1, 1)';
+      clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    // ========== KONYA ILCELERI (31 ILCE) - OSRM uyumlu koordinatlar ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblKonumlar';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Selcuklu') + ', 37.8810, 32.4930, ' + QuotedStr('32.4930,37.8810') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Meram') + ', 37.8580, 32.4690, ' + QuotedStr('32.4690,37.8580') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Karatay') + ', 37.8740, 32.5060, ' + QuotedStr('32.5060,37.8740') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Eregli') + ', 37.5130, 34.0470, ' + QuotedStr('34.0470,37.5130') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Aksehir') + ', 38.3580, 31.4160, ' + QuotedStr('31.4160,38.3580') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Beysehir') + ', 37.6770, 31.7250, ' + QuotedStr('31.7250,37.6770') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Cihanbeyli') + ', 38.6540, 32.9290, ' + QuotedStr('32.9290,38.6540') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Cumra') + ', 37.5740, 32.7740, ' + QuotedStr('32.7740,37.5740') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Seydisehir') + ', 37.4210, 31.8470, ' + QuotedStr('31.8470,37.4210') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Kadinhani') + ', 38.2400, 32.2150, ' + QuotedStr('32.2150,38.2400') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Kulu') + ', 39.0900, 33.0810, ' + QuotedStr('33.0810,39.0900') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Sarayonu') + ', 38.2540, 32.4150, ' + QuotedStr('32.4150,38.2540') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Ilgin') + ', 38.2780, 31.9160, ' + QuotedStr('31.9160,38.2780') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Bozkir') + ', 37.1910, 32.2470, ' + QuotedStr('32.2470,37.1910') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Hadim') + ', 36.9890, 32.4580, ' + QuotedStr('32.4580,36.9890') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Taskent') + ', 36.9220, 32.4920, ' + QuotedStr('32.4920,36.9220') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Guneysinir') + ', 37.2700, 32.7340, ' + QuotedStr('32.7340,37.2700') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Altinekin') + ', 38.3050, 32.8400, ' + QuotedStr('32.8400,38.3050') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Derebucak') + ', 37.3870, 31.5020, ' + QuotedStr('31.5020,37.3870') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Doganhisar') + ', 38.1450, 31.6760, ' + QuotedStr('31.6760,38.1450') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Halkapinar') + ', 37.4380, 34.1810, ' + QuotedStr('34.1810,37.4380') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Karapinar') + ', 37.7160, 33.5500, ' + QuotedStr('33.5500,37.7160') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Tuzlukcu') + ', 38.5050, 31.6520, ' + QuotedStr('31.6520,38.5050') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Yalihuyuk') + ', 37.2940, 31.7780, ' + QuotedStr('31.7780,37.2940') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Yunak') + ', 38.8160, 31.7340, ' + QuotedStr('31.7340,38.8160') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Ahirli') + ', 37.2380, 32.0420, ' + QuotedStr('32.0420,37.2380') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Derbent') + ', 38.0150, 32.0270, ' + QuotedStr('32.0270,38.0150') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Emirgazi') + ', 37.9050, 33.8290, ' + QuotedStr('33.8290,37.9050') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Huyuk') + ', 37.9460, 31.6010, ' + QuotedStr('31.6010,37.9460') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Akoren') + ', 37.4540, 32.3650, ' + QuotedStr('32.3650,37.4540') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblKonumlar (adres, lat, lon, koordinat) VALUES (' + QuotedStr('Catalhuyuk') + ', 37.6680, 32.8270, ' + QuotedStr('32.8270,37.6680') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    // ========== VARSAYILAN DIL VERILERI ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT COUNT(*) as sayi FROM TblDil';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+    if (clomosy.DBSQLiteQuery.FieldByName('sayi').AsInteger == 0)
+    {
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('uygulama_adi') + ', ' + QuotedStr('TAKSI') + ', ' + QuotedStr('TAXI') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('slogan') + ', ' + QuotedStr('Hizli  -  Guvenli  -  Konforlu') + ', ' + QuotedStr('Fast  -  Safe  -  Comfortable') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('giris_yap') + ', ' + QuotedStr('Giris Yap') + ', ' + QuotedStr('Sign In') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('hesap_olustur') + ', ' + QuotedStr('Hesap Olustur') + ', ' + QuotedStr('Create Account') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('hosgeldin') + ', ' + QuotedStr('Hos geldiniz') + ', ' + QuotedStr('Welcome') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('taksi_cagir') + ', ' + QuotedStr('Taksi Cagir') + ', ' + QuotedStr('Call Taxi') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('ayarlar') + ', ' + QuotedStr('Ayarlar') + ', ' + QuotedStr('Settings') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+      clomosy.DBSQLiteQuery.SQL.Text = 'INSERT INTO TblDil (anahtar, tr, en) VALUES (' + QuotedStr('cikis_yap') + ', ' + QuotedStr('Cikis Yap') + ', ' + QuotedStr('Sign Out') + ')'; clomosy.DBSQLiteQuery.OpenOrExecute;
+    }
+
+    // ========== YONLENDIRME ==========
+
+    clomosy.DBSQLiteQuery.SQL.Text = 'SELECT KullaniciID FROM TblAktifKullanici';
+    clomosy.DBSQLiteQuery.OpenOrExecute;
+
+    if (clomosy.DBSQLiteQuery.FieldByName('KullaniciID').AsInteger > 0)
+      clomosy.RunUnit('uAnaEkran')
+    else
+      clomosy.RunUnit('uGiris');
+  }
+  else
+  {
+    ShowMessage('Veritabanina baglanilamadi!');
+  }
+}

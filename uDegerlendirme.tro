@@ -1,0 +1,407 @@
+var
+  formDeger: TclForm;
+  baslikLbl: TclProLabel;
+  altBaslikLbl: TclProLabel;
+  yildizPanel: TclProPanel;
+  yildiz1: TclProButton;
+  yildiz2: TclProButton;
+  yildiz3: TclProButton;
+  yildiz4: TclProButton;
+  yildiz5: TclProButton;
+  puanLbl: TclProLabel;
+  yorumEdit: TclProEdit;
+  gonderBtn: TclProButton;
+  gecBtn: TclProButton;
+  secilenPuan: Integer;
+  aktifKullaniciID: Integer;
+  sonYolculukID: Integer;
+  dbyolu: String;
+
+void dbBaglan;
+{
+  dbyolu = clomosy.AppFilesPath + 'Taksi.db3';
+  clomosy.DBSQLiteConnect(dbyolu, '');
+}
+
+void yildizGuncelle;
+{
+  if (secilenPuan >= 1)
+  {
+    yildiz1.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yildiz1.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  }
+  else
+  {
+    yildiz1.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    yildiz1.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  }
+  yildiz1.SetclProSettings(yildiz1.clProSettings);
+
+  if (secilenPuan >= 2)
+  {
+    yildiz2.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yildiz2.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  }
+  else
+  {
+    yildiz2.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    yildiz2.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  }
+  yildiz2.SetclProSettings(yildiz2.clProSettings);
+
+  if (secilenPuan >= 3)
+  {
+    yildiz3.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yildiz3.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  }
+  else
+  {
+    yildiz3.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    yildiz3.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  }
+  yildiz3.SetclProSettings(yildiz3.clProSettings);
+
+  if (secilenPuan >= 4)
+  {
+    yildiz4.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yildiz4.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  }
+  else
+  {
+    yildiz4.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    yildiz4.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  }
+  yildiz4.SetclProSettings(yildiz4.clProSettings);
+
+  if (secilenPuan >= 5)
+  {
+    yildiz5.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+    yildiz5.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  }
+  else
+  {
+    yildiz5.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+    yildiz5.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  }
+  yildiz5.SetclProSettings(yildiz5.clProSettings);
+
+  if (secilenPuan == 1)
+  {
+    puanLbl.Text = 'Cok kotu';
+  }
+  else
+  {
+    if (secilenPuan == 2)
+    {
+      puanLbl.Text = 'Kotu';
+    }
+    else
+    {
+      if (secilenPuan == 3)
+      {
+        puanLbl.Text = 'Orta';
+      }
+      else
+      {
+        if (secilenPuan == 4)
+        {
+          puanLbl.Text = 'Iyi';
+        }
+        else
+        {
+          if (secilenPuan == 5)
+          {
+            puanLbl.Text = 'Mukemmel!';
+          }
+          else
+          {
+            puanLbl.Text = 'Puan secin';
+          }
+        }
+      }
+    }
+  }
+}
+
+void yildiz1_OnClick;
+{
+  secilenPuan = 1;
+  yildizGuncelle;
+}
+
+void yildiz2_OnClick;
+{
+  secilenPuan = 2;
+  yildizGuncelle;
+}
+
+void yildiz3_OnClick;
+{
+  secilenPuan = 3;
+  yildizGuncelle;
+}
+
+void yildiz4_OnClick;
+{
+  secilenPuan = 4;
+  yildizGuncelle;
+}
+
+void yildiz5_OnClick;
+{
+  secilenPuan = 5;
+  yildizGuncelle;
+}
+
+void gonderBtn_OnClick;
+{
+  if (secilenPuan == 0)
+  {
+    ShowMessage('Lutfen bir puan secin.');
+    Exit;
+  }
+
+  dbBaglan;
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'INSERT INTO TblDegerlendirmeler (YolculukID, KullaniciID, puan, yorum, tarih) VALUES (' +
+    IntToStr(sonYolculukID) + ', ' +
+    IntToStr(aktifKullaniciID) + ', ' +
+    IntToStr(secilenPuan) + ', ' +
+    QuotedStr(yorumEdit.Text) + ', ' +
+    QuotedStr(DateTimeToStr(Now)) + ')';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+
+  ShowMessage('Degerlendirmeniz icin tesekkurler!');
+
+  clomosy.RunUnit('uAnaEkran');
+  formDeger.Close;
+}
+
+void gecBtn_OnClick;
+{
+  clomosy.RunUnit('uAnaEkran');
+  formDeger.Close;
+}
+
+{
+  secilenPuan = 0;
+
+  dbBaglan;
+  aktifKullaniciID = 0;
+  sonYolculukID = 0;
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text = 'SELECT KullaniciID FROM TblAktifKullanici';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    aktifKullaniciID = clomosy.DBSQLiteQuery.FieldByName('KullaniciID').AsInteger;
+  }
+
+  clomosy.DBSQLiteQuery.Close;
+  clomosy.DBSQLiteQuery.SQL.Text =
+    'SELECT ID FROM TblYolculuklar WHERE KullaniciID = ' + IntToStr(aktifKullaniciID) + ' ORDER BY ID DESC LIMIT 1';
+  clomosy.DBSQLiteQuery.OpenOrExecute;
+  if (not clomosy.DBSQLiteQuery.EOF)
+  {
+    sonYolculukID = clomosy.DBSQLiteQuery.FieldByName('ID').AsInteger;
+  }
+
+  formDeger = TclForm.Create(Self);
+  formDeger.SetFormColor('#0a0a0a', '', clGNone);
+
+  baslikLbl = formDeger.AddNewProLabel(formDeger, 'baslikLbl', 'Yolculugunuz Nasil Gecti?');
+  baslikLbl.Align = alTop;
+  baslikLbl.Height = 40;
+  baslikLbl.Margins.Top = 80;
+  baslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  baslikLbl.clProSettings.FontSize = 22;
+  baslikLbl.clProSettings.FontHorzAlign = palCenter;
+  baslikLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  baslikLbl.SetclProSettings(baslikLbl.clProSettings);
+
+  altBaslikLbl = formDeger.AddNewProLabel(formDeger, 'altBaslikLbl', 'Deneyiminizi degerlendirin');
+  altBaslikLbl.Align = alTop;
+  altBaslikLbl.Height = 24;
+  altBaslikLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#7d7d7d');
+  altBaslikLbl.clProSettings.FontSize = 13;
+  altBaslikLbl.clProSettings.FontHorzAlign = palCenter;
+  altBaslikLbl.SetclProSettings(altBaslikLbl.clProSettings);
+
+  yildizPanel = formDeger.AddNewProPanel(formDeger, 'yildizPanel');
+  yildizPanel.Align = alTop;
+  yildizPanel.Height = 80;
+  yildizPanel.Margins.Top = 30;
+  yildizPanel.Margins.Left = 20;
+  yildizPanel.Margins.Right = 20;
+  yildizPanel.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+  yildizPanel.clProSettings.BorderWidth = 0;
+  yildizPanel.SetclProSettings(yildizPanel.clProSettings);
+
+  yildiz1 = formDeger.AddNewProButton(yildizPanel, 'yildiz1', '1');
+  yildiz1.Align = alLeft;
+  yildiz1.Width = 64;
+  yildiz1.Margins.Top = 10;
+  yildiz1.Margins.Left = 6;
+  yildiz1.Margins.Right = 6;
+  yildiz1.Margins.Bottom = 10;
+  yildiz1.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yildiz1.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  yildiz1.clProSettings.FontSize = 26;
+  yildiz1.clProSettings.FontHorzAlign = palCenter;
+  yildiz1.clProSettings.FontVertAlign = palCenter;
+  yildiz1.clProSettings.TextSettings.Font.Style = [fsBold];
+  yildiz1.clProSettings.IsRound = True;
+  yildiz1.clProSettings.RoundHeight = 14;
+  yildiz1.clProSettings.RoundWidth = 14;
+  yildiz1.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yildiz1.clProSettings.BorderWidth = 1;
+  yildiz1.SetclProSettings(yildiz1.clProSettings);
+  formDeger.AddNewEvent(yildiz1, tbeOnClick, 'yildiz1_OnClick');
+
+  yildiz2 = formDeger.AddNewProButton(yildizPanel, 'yildiz2', '2');
+  yildiz2.Align = alLeft;
+  yildiz2.Width = 64;
+  yildiz2.Margins.Top = 10;
+  yildiz2.Margins.Left = 6;
+  yildiz2.Margins.Right = 6;
+  yildiz2.Margins.Bottom = 10;
+  yildiz2.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yildiz2.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  yildiz2.clProSettings.FontSize = 26;
+  yildiz2.clProSettings.FontHorzAlign = palCenter;
+  yildiz2.clProSettings.FontVertAlign = palCenter;
+  yildiz2.clProSettings.TextSettings.Font.Style = [fsBold];
+  yildiz2.clProSettings.IsRound = True;
+  yildiz2.clProSettings.RoundHeight = 14;
+  yildiz2.clProSettings.RoundWidth = 14;
+  yildiz2.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yildiz2.clProSettings.BorderWidth = 1;
+  yildiz2.SetclProSettings(yildiz2.clProSettings);
+  formDeger.AddNewEvent(yildiz2, tbeOnClick, 'yildiz2_OnClick');
+
+  yildiz3 = formDeger.AddNewProButton(yildizPanel, 'yildiz3', '3');
+  yildiz3.Align = alLeft;
+  yildiz3.Width = 64;
+  yildiz3.Margins.Top = 10;
+  yildiz3.Margins.Left = 6;
+  yildiz3.Margins.Right = 6;
+  yildiz3.Margins.Bottom = 10;
+  yildiz3.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yildiz3.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  yildiz3.clProSettings.FontSize = 26;
+  yildiz3.clProSettings.FontHorzAlign = palCenter;
+  yildiz3.clProSettings.FontVertAlign = palCenter;
+  yildiz3.clProSettings.TextSettings.Font.Style = [fsBold];
+  yildiz3.clProSettings.IsRound = True;
+  yildiz3.clProSettings.RoundHeight = 14;
+  yildiz3.clProSettings.RoundWidth = 14;
+  yildiz3.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yildiz3.clProSettings.BorderWidth = 1;
+  yildiz3.SetclProSettings(yildiz3.clProSettings);
+  formDeger.AddNewEvent(yildiz3, tbeOnClick, 'yildiz3_OnClick');
+
+  yildiz4 = formDeger.AddNewProButton(yildizPanel, 'yildiz4', '4');
+  yildiz4.Align = alLeft;
+  yildiz4.Width = 64;
+  yildiz4.Margins.Top = 10;
+  yildiz4.Margins.Left = 6;
+  yildiz4.Margins.Right = 6;
+  yildiz4.Margins.Bottom = 10;
+  yildiz4.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yildiz4.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  yildiz4.clProSettings.FontSize = 26;
+  yildiz4.clProSettings.FontHorzAlign = palCenter;
+  yildiz4.clProSettings.FontVertAlign = palCenter;
+  yildiz4.clProSettings.TextSettings.Font.Style = [fsBold];
+  yildiz4.clProSettings.IsRound = True;
+  yildiz4.clProSettings.RoundHeight = 14;
+  yildiz4.clProSettings.RoundWidth = 14;
+  yildiz4.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yildiz4.clProSettings.BorderWidth = 1;
+  yildiz4.SetclProSettings(yildiz4.clProSettings);
+  formDeger.AddNewEvent(yildiz4, tbeOnClick, 'yildiz4_OnClick');
+
+  yildiz5 = formDeger.AddNewProButton(yildizPanel, 'yildiz5', '5');
+  yildiz5.Align = alLeft;
+  yildiz5.Width = 64;
+  yildiz5.Margins.Top = 10;
+  yildiz5.Margins.Left = 6;
+  yildiz5.Margins.Right = 6;
+  yildiz5.Margins.Bottom = 10;
+  yildiz5.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yildiz5.clProSettings.FontColor = clAlphaColor.clHexToColor('#555555');
+  yildiz5.clProSettings.FontSize = 26;
+  yildiz5.clProSettings.FontHorzAlign = palCenter;
+  yildiz5.clProSettings.FontVertAlign = palCenter;
+  yildiz5.clProSettings.TextSettings.Font.Style = [fsBold];
+  yildiz5.clProSettings.IsRound = True;
+  yildiz5.clProSettings.RoundHeight = 14;
+  yildiz5.clProSettings.RoundWidth = 14;
+  yildiz5.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yildiz5.clProSettings.BorderWidth = 1;
+  yildiz5.SetclProSettings(yildiz5.clProSettings);
+  formDeger.AddNewEvent(yildiz5, tbeOnClick, 'yildiz5_OnClick');
+
+  puanLbl = formDeger.AddNewProLabel(formDeger, 'puanLbl', 'Puan secin');
+  puanLbl.Align = alTop;
+  puanLbl.Height = 30;
+  puanLbl.Margins.Top = 8;
+  puanLbl.clProSettings.FontColor = clAlphaColor.clHexToColor('#F5C400');
+  puanLbl.clProSettings.FontSize = 16;
+  puanLbl.clProSettings.FontHorzAlign = palCenter;
+  puanLbl.clProSettings.TextSettings.Font.Style = [fsBold];
+  puanLbl.SetclProSettings(puanLbl.clProSettings);
+
+  yorumEdit = formDeger.AddNewProEdit(formDeger, 'yorumEdit', 'Yorumunuz (istege bagli)');
+  yorumEdit.Align = alTop;
+  yorumEdit.Height = 52;
+  yorumEdit.Margins.Top = 20;
+  yorumEdit.Margins.Left = 28;
+  yorumEdit.Margins.Right = 28;
+  yorumEdit.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#1a1a1a');
+  yorumEdit.clProSettings.FontColor = clAlphaColor.clHexToColor('#ffffff');
+  yorumEdit.clProSettings.FontSize = 14;
+  yorumEdit.clProSettings.BorderColor = clAlphaColor.clHexToColor('#2a2a2a');
+  yorumEdit.clProSettings.BorderWidth = 1;
+  yorumEdit.clProSettings.IsRound = True;
+  yorumEdit.clProSettings.RoundHeight = 14;
+  yorumEdit.clProSettings.RoundWidth = 14;
+  yorumEdit.SetclProSettings(yorumEdit.clProSettings);
+
+  gonderBtn = formDeger.AddNewProButton(formDeger, 'gonderBtn', 'Degerlendirmeyi Gonder');
+  gonderBtn.Align = alTop;
+  gonderBtn.Height = 56;
+  gonderBtn.Margins.Top = 20;
+  gonderBtn.Margins.Left = 28;
+  gonderBtn.Margins.Right = 28;
+  gonderBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#F5C400');
+  gonderBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#111111');
+  gonderBtn.clProSettings.FontSize = 16;
+  gonderBtn.clProSettings.FontHorzAlign = palCenter;
+  gonderBtn.clProSettings.FontVertAlign = palCenter;
+  gonderBtn.clProSettings.TextSettings.Font.Style = [fsBold];
+  gonderBtn.clProSettings.IsRound = True;
+  gonderBtn.clProSettings.RoundHeight = 14;
+  gonderBtn.clProSettings.RoundWidth = 14;
+  gonderBtn.SetclProSettings(gonderBtn.clProSettings);
+  formDeger.AddNewEvent(gonderBtn, tbeOnClick, 'gonderBtn_OnClick');
+
+  gecBtn = formDeger.AddNewProButton(formDeger, 'gecBtn', 'Simdilik Gec');
+  gecBtn.Align = alTop;
+  gecBtn.Height = 48;
+  gecBtn.Margins.Top = 10;
+  gecBtn.Margins.Left = 28;
+  gecBtn.Margins.Right = 28;
+  gecBtn.clProSettings.BackgroundColor = clAlphaColor.clHexToColor('#0a0a0a');
+  gecBtn.clProSettings.FontColor = clAlphaColor.clHexToColor('#888888');
+  gecBtn.clProSettings.FontSize = 14;
+  gecBtn.clProSettings.FontHorzAlign = palCenter;
+  gecBtn.clProSettings.FontVertAlign = palCenter;
+  gecBtn.clProSettings.BorderWidth = 0;
+  gecBtn.SetclProSettings(gecBtn.clProSettings);
+  formDeger.AddNewEvent(gecBtn, tbeOnClick, 'gecBtn_OnClick');
+
+  formDeger.Run;
+}
